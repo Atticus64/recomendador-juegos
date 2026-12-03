@@ -139,7 +139,23 @@ def test_csrf_activo_rechaza_post_sin_token(app) -> None:
 def test_acerca_es_publica(client: FlaskClient) -> None:
     respuesta = client.get("/acerca")
     assert respuesta.status_code == 200
-    assert "Sistemas de Soporte para la Decisión" in respuesta.get_data(as_text=True)
+    html = respuesta.get_data(as_text=True)
+    assert "Sistemas de Soporte para la Decisión" in html
+    assert "Integrantes del equipo" in html
+    for nombre in (
+        "David Hiram Montes García",
+        "Jonathan Elian Alcántar Cedano",
+        "Julia Itzayana Puente Valenzuela",
+    ):
+        assert nombre in html
+    for archivo in (
+        "david-montes.jpeg",
+        "jonathan-alcantar.jpeg",
+        "julia-puente.jpeg",
+    ):
+        ruta = f"/static/integrantes/{archivo}"
+        assert ruta in html
+        assert client.get(ruta).status_code == 200
 
 
 def test_404_de_vista(client: FlaskClient) -> None:
