@@ -268,4 +268,4 @@ De acuerdo con [Plan_de_Trabajo_-_Flask_SQLite_Turso_Steam.md](Plan_de_Trabajo_-
 
 * Frontend principal en React + Vite + Tailwind CSS (`frontend/`), consumiendo la API ya disponible.
 * Despliegue del backend en Render y de la base en Turso.
-* Sustituir los placeholders de `/acerca` por los datos definitivos del equipo.
+* Sustituir los enlaces placeholder de `/acerca` por las URLs definitivas.
