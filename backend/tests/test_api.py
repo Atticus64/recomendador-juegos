@@ -194,8 +194,8 @@ def test_flujo_completo_de_recomendaciones(client: FlaskClient) -> None:
     assert perfil["nombre"] == "Profesor Evaluador"
 
 
-def test_calificaciones_bajas_identifican_usuarios_opuestos(client: FlaskClient) -> None:
-    """Dar 1★ a juegos que todos valoran alto debe producir vecinos negativos usables."""
+def test_calificaciones_bajas_generan_opuestos_que_no_se_usan(client: FlaskClient) -> None:
+    """Dar 1★ a juegos que todos valoran alto produce opuestos, pero el método solo usa afines."""
     usuario = _crear_usuario(client, generos=["RPG"])
     catalogo = _ids_por_app_id(client)
 
@@ -206,18 +206,24 @@ def test_calificaciones_bajas_identifican_usuarios_opuestos(client: FlaskClient)
     recs = client.get(
         f"/api/usuarios/{usuario['id']}/recomendaciones?limite=5"
     ).get_json()
-    # Los juegos parecidos a los odiados se retiran y el resto se rellena por géneros.
-    assert recs["modo"] == "hibrido"
+    # El método usuario-usuario solo afines sigue generando recomendaciones colaborativas.
+    assert recs["modo"] == "coseno_ajustado"
     # Hades (RPG, muy valorado) se parece a lo que calificó con 1★: no debe recomendarse.
     assert catalogo[1145360] not in {j["id"] for j in recs["recomendaciones"]}
-    # Con R̄_i sin el propio usuario, quien también puntuó bajo la media puede salir afín.
+    # Los opuestos se detectan y se informan, pero no se usan como vecinos.
     assert recs["vecinos_negativos"] > 0
-    assert recs["vecinos_usados"] >= recs["vecinos_negativos"]
+    assert recs["vecinos_usados"] == recs["vecinos_positivos"]
+    assert all("contraste con" not in j["motivo"] for j in recs["recomendaciones"])
 
     explicacion = client.get(f"/api/usuarios/{usuario['id']}/explicacion").get_json()
     resumen = explicacion["resumen"]
     assert resumen["vecinos_negativos"] > 0
     assert resumen["vecinos_con_evidencia"] > 0
+    assert resumen["metodo"] == "usuario-usuario (coseno ajustado, solo afines)"
+    # La tabla marca qué vecinos se usaron: ningún negativo debe estar marcado.
+    usados = [s for s in explicacion["similitudes"] if s["usado_en_prediccion"]]
+    assert usados
+    assert all(s["similitud_ponderada"] > 0 for s in usados)
 
 
 def test_limite_y_recursos_inexistentes(client: FlaskClient) -> None:

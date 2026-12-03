@@ -20,8 +20,10 @@
       </span>
       <span class="text-slate-400">
         {{ recomendaciones.total_interacciones }} interacciones ·
-        {{ recomendaciones.vecinos_positivos }} afines ·
-        {{ recomendaciones.vecinos_negativos }} opuestos
+        {{ recomendaciones.vecinos_positivos }} afines usados
+        {% if recomendaciones.vecinos_negativos %}
+          · {{ recomendaciones.vecinos_negativos }} opuestos (referencia)
+        {% endif %}
       </span>
     </div>
   </div>

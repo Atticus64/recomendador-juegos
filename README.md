@@ -28,29 +28,23 @@ Primera versión funcional del **motor de recomendación** y **generación de da
    * **Reglas de prioridad en interacciones (`registrar_interaccion`):**
      * `calificar` (`1.0`–`5.0`): calificación explícita; siempre sobrescribe cualquier interacción previa.
      * `ver` (`3.0`), `favorito` (`4.0`) y `comprar` (`5.0`): nunca sobrescriben una calificación explícita ni rebajan una interacción implícita de mayor puntaje.
-   * **Afinidad usuario-usuario (`similitud_coseno_ajustado_pares` y `calcular_similitudes`):** alimenta la tabla de `/explicacion`.
+   * **Afinidad usuario-usuario (`similitud_coseno_ajustado_pares` y `calcular_similitudes`):** es la base del motor y del módulo de explicación.
      $$\text{sim}(u, v) = \frac{\sum_{i \in I_{uv}} (R_{u,i} - \bar{R}_i)(R_{v,i} - \bar{R}_i)}{\sqrt{\sum_{i \in I_{uv}} (R_{u,i} - \bar{R}_i)^2} \sqrt{\sum_{i \in I_{uv}} (R_{v,i} - \bar{R}_i)^2}}$$
      * $\bar{R}_i$ se calcula **sin el usuario activo**. Si se le incluyera, sus propias notas moverían la media: en un juego votado solo por $u$ y $v$, las desviaciones salen opuestas y $\text{sim}=-1$ aunque ambos coincidan.
      * Maneja explícitamente 0 ítems en común y denominador `0.0` (retorna `0.0` sin `NaN`).
      * Calcula también `factor_confianza = min(1.0, juegos_en_comun / 3.0)` y `similitud_ponderada` para priorizar coincidencias con mayor respaldo sin alterar el valor matemático exacto de `similitud`.
-   * **Predicción: coseno ajustado ítem-ítem (Sarwar et al., 2001) en `obtener_recomendaciones`:**
-     $$\text{sim}(i, j) = \frac{\sum_{v \in U_{ij}} (R_{v,i} - \bar{R}_v)(R_{v,j} - \bar{R}_v)}{\sqrt{\sum_{v \in U_{ij}} (R_{v,i} - \bar{R}_v)^2} \sqrt{\sum_{v \in U_{ij}} (R_{v,j} - \bar{R}_v)^2}} \qquad \hat{R}_{u,i} = \bar{R}_u + \frac{\sum_{j \in I_u,\ s_{ij}>0} s_{ij}\,(R_{u,j} - \bar{R}_u)}{\sum_{j} s_{ij}}$$
-     * Reutiliza la misma función `similitud_coseno_ajustado_pares` sobre la matriz transpuesta (columnas por juego, medias por usuario), con el mismo `factor_confianza`.
-     * $\bar{R}_v$ es la media del usuario **amortiguada** hacia la global con 3 votos ficticios: así quien pone 1★ a todo sigue aportando señal.
-     * Solo se usan juegos con similitud positiva. Un juego predicho por debajo de tu propia media (parecido a lo que no te gustó) se **retira** del carrusel y del relleno.
-     * Ordenamiento regularizado (`score_ranking`) y relleno por arranque en frío (`modo: "arranque_en_frio" | "coseno_ajustado" | "hibrido"`). El `motivo` indica qué juegos tuyos originaron cada recomendación ("Porque valoraste…").
-     * **Por qué ítem-ítem.** Prueba *leave-one-out* sobre las 131 calificaciones simuladas:
-
-       | Variante | MAE | RMSE |
-       |---|---|---|
-       | Solo la media del juego | 1.249 | 1.631 |
-       | Usuario-usuario (versión anterior) | 1.190 | 1.605 |
-       | Usuario-usuario con $\bar{R}_i$ sin $u$ | 1.174 | 1.597 |
-       | **Ítem-ítem (actual)** | **0.794** | **1.082** |
-   * **Explicabilidad (`obtener_explicacion`):** devuelve las calificaciones del usuario junto con $\bar{R}_i$ y la desviación $(R_{u,i} - \bar{R}_i)$, además del desglose completo de similitud frente a los 10 usuarios simulados, con el signo (afín/opuesto), los juegos en común y una etiqueta de evidencia (alta/media/baja).
+   * **Predicción: coseno ajustado usuario-usuario (solo afines) en `obtener_recomendaciones`:**
+     $$\hat{R}_{u,j} = \bar{R}_j + \frac{\sum_{v \in N(u),\ \text{sim}(u,v)>0} \text{sim}(u,v)\,(R_{v,j} - \bar{R}_j)}{\sum_{v \in N(u)} |\text{sim}(u,v)|}$$
+     * Solo se usan vecinos con `similitud_ponderada > 0`: es el filtrado colaborativo clásico basado en afinidad, sin incorporar oposiciones.
+     * $\bar{R}_j$ es el promedio del juego **sin el usuario activo**, de modo que sus notas no sesgan su propia predicción.
+     * Si no hay ningún vecino afín (el usuario discrepa de todos los arquetipos o no comparte juegos), se cae a **arranque en frío**.
+     * Ordenamiento regularizado (`score_ranking = \bar{R}_j + numerador / (denominador + 0.5)`) y relleno por arranque en frío (`modo: "arranque_en_frio" | "coseno_ajustado" | "hibrido"`). El `motivo` indica con qué usuarios afines coincide cada recomendación ("Afinidad con…").
+     * **Por qué solo afines.** Es el método más fiel al sistema colaborativo original: con pocos juegos en común, las correlaciones negativas son ruido y llegan a recomendar juegos ajenos al perfil. Se siguen calculando y mostrando en `/explicacion` como referencia, pero no intervienen en la predicción.
+     * **Comparación con otras variantes.** El repositorio conserva ramas separadas con el enfoque ítem-ítem y con usuario-usuario usando también opuestos; cada rama documenta su propio método y sus pruebas.
+   * **Explicabilidad (`obtener_explicacion`):** devuelve las calificaciones del usuario junto con $\bar{R}_i$ y la desviación $(R_{u,i} - \bar{R}_i)$ —punto **a**—, además del desglose completo de similitud frente a los 10 usuarios simulados —punto **b**—, con el signo (afín/opuesto), los juegos en común, una etiqueta de evidencia (alta/media/baja) y `usado_en_prediccion` para indicar qué vecinos influyen realmente.
 
 6. **Pruebas unitarias ([backend/tests/test_recomendador.py](backend/tests/test_recomendador.py)):**
-   * 9 pruebas automatizadas sobre cálculo manual exacto, similitud negativa, sin ítems en común, denominador cero, idempotencia del *seed*, arranque en frío, prioridad de interacciones, detección de arquetipo afín con recomendación ítem-ítem y exclusión del usuario activo en $\bar{R}_i$.
+   * 10 pruebas automatizadas sobre cálculo manual exacto, similitud negativa, sin ítems en común, denominador cero, idempotencia del *seed*, arranque en frío, prioridad de interacciones, detección de arquetipo afín con recomendación usuario-usuario, caída a arranque en frío cuando no hay afines y exclusión del usuario activo en $\bar{R}_i$.
 
 ---
 
@@ -119,7 +113,7 @@ Para producción: `gunicorn -w 2 -b 0.0.0.0:8000 app:app`.
 6. Vuelve al inicio: el modo pasa a **coseno ajustado** o **híbrido**.
 7. Abre `/explicacion` y revisa desviaciones, porcentajes de similitud y confianza.
 8. Repite el flujo entrando con un perfil simulado desde `/registro`.
-9. Da 1★ a juegos que los simulados valoran alto (p. ej. *The Witcher 3*): el sistema los identifica como **opuestos** y sigue en modo colaborativo, mostrando motivos de "contraste con…". La explicación indica que no hay afinidad positiva posible con esos gustos y muestra la evidencia de cada comparación.
+9. Da 1★ a juegos que los simulados valoran alto (p. ej. *The Witcher 3*): el sistema los identifica como **opuestos**, pero al usar solo afines la predicción no incorpora esos contrastes. Si no queda ningún vecino afín, cae a arranque en frío; `/explicacion` marca los opuestos como "referencia" y muestra qué similitudes se usaron realmente.
 
 ---
 

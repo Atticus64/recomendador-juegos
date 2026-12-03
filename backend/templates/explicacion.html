@@ -19,13 +19,16 @@
     </div>
     <div class="rounded border border-white/5 bg-panel px-3 py-2 text-center">
       <p class="text-lg font-semibold text-rose-300">{{ resumen.vecinos_negativos }}</p>
-      <p class="text-slate-400">opuestos</p>
+      <p class="text-slate-400">opuestos (ref.)</p>
     </div>
   </div>
 </div>
 
 <section class="mt-6 rounded-xl border border-white/5 bg-panel p-5">
   <h2 class="text-sm font-semibold text-white">Fórmula aplicada</h2>
+  {% if resumen.metodo %}
+    <p class="mt-1 text-xs text-slate-400">Método: {{ resumen.metodo }}</p>
+  {% endif %}
   <code class="mt-2 block overflow-x-auto whitespace-pre-wrap break-words rounded bg-base px-3 py-2 font-mono text-xs text-steam">{{ resumen.formula }}</code>
 </section>
 
@@ -79,8 +82,8 @@
   <h2 class="text-lg font-semibold text-white">Similitud con los usuarios simulados</h2>
   <p class="mt-1 text-xs text-slate-400">
     Ordenados por similitud ponderada (similitud × factor de confianza). En verde, gustos parecidos;
-    en rojo, gustos opuestos. Ambos se usan: los afines acercan sus juegos favoritos y los opuestos
-    los alejan. Un solo juego en común da evidencia baja, aunque marque ±100%.
+    en rojo, gustos opuestos. Solo las similitudes positivas (afines) se usan para recomendar; las
+    negativas se muestran como referencia. Un solo juego en común da evidencia baja, aunque marque ±100%.
     {% if resumen.vecinos_con_evidencia %}
       <span class="text-slate-300">{{ resumen.vecinos_con_evidencia }} de 10 usuarios comparten al menos un juego contigo.</span>
     {% endif %}
@@ -98,6 +101,7 @@
           <th class="px-4 py-2 text-right font-semibold">Ponderada</th>
           <th class="px-4 py-2 text-right font-semibold">En común</th>
           <th class="px-4 py-2 text-right font-semibold">Confianza</th>
+          <th class="px-4 py-2 text-right font-semibold">Uso</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-white/5">
@@ -123,6 +127,13 @@
               {% endif %}
             </td>
             <td class="px-4 py-2 text-right text-slate-400">{{ '%.2f'|format(sim.factor_confianza) }}</td>
+            <td class="px-4 py-2 text-right">
+              {% if sim.usado_en_prediccion %}
+                <span class="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300">usado</span>
+              {% else %}
+                <span class="rounded bg-slate-500/15 px-1.5 py-0.5 text-[10px] text-slate-400">referencia</span>
+              {% endif %}
+            </td>
           </tr>
         {% endfor %}
       </tbody>
