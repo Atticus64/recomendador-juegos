@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block titulo %}Explicación{% endblock %}
+
+{% block contenido %}
+{% set resumen = explicacion.resumen %}
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold text-white">¿Por qué estas recomendaciones?</h1>
+    <p class="mt-1 max-w-3xl text-sm text-slate-400">{{ resumen.descripcion }}</p>
+  </div>
+  <div class="flex gap-2 text-xs">
+    <div class="rounded border border-white/5 bg-panel px-3 py-2 text-center">
+      <p class="text-lg font-semibold text-white">{{ resumen.total_interacciones }}</p>
+      <p class="text-slate-400">interacciones</p>
+    </div>
+    <div class="rounded border border-white/5 bg-panel px-3 py-2 text-center">
+      <p class="text-lg font-semibold text-emerald-300">{{ resumen.vecinos_positivos }}</p>
+      <p class="text-slate-400">afines</p>
+    </div>
+    <div class="rounded border border-white/5 bg-panel px-3 py-2 text-center">
+      <p class="text-lg font-semibold text-rose-300">{{ resumen.vecinos_negativos }}</p>
+      <p class="text-slate-400">opuestos</p>
+    </div>
+  </div>
+</div>
+
+<section class="mt-6 rounded-xl border border-white/5 bg-panel p-5">
+  <h2 class="text-sm font-semibold text-white">Fórmula aplicada</h2>
+  <code class="mt-2 block overflow-x-auto whitespace-pre-wrap break-words rounded bg-base px-3 py-2 font-mono text-xs text-steam">{{ resumen.formula }}</code>
+</section>
+
+<section class="mt-8">
+  <h2 class="text-lg font-semibold text-white">Tus calificaciones frente al promedio</h2>
+  <p class="mt-1 text-xs text-slate-400">
+    La desviación es <span class="text-slate-200">R<sub>u,i</sub> − R̄<sub>i</sub></span>: cuánto te alejas
+    del promedio del juego. Es lo que alimenta el coseno ajustado.
+  </p>
+
+  {% if explicacion.calificaciones_usuario %}
+    <div class="mt-3 overflow-x-auto rounded-xl border border-white/5">
+      <table class="min-w-full divide-y divide-white/5 text-sm">
+        <thead class="bg-white/[0.04] text-left text-xs uppercase tracking-wide text-slate-400">
+          <tr>
+            <th class="px-4 py-2 font-semibold">Juego</th>
+            <th class="px-4 py-2 font-semibold">Géneros</th>
+            <th class="px-4 py-2 text-right font-semibold">Tu nota</th>
+            <th class="px-4 py-2 text-right font-semibold">R̄<sub>i</sub></th>
+            <th class="px-4 py-2 text-right font-semibold">Desviación</th>
+            <th class="px-4 py-2 text-right font-semibold">Votos</th>
+            <th class="px-4 py-2 font-semibold">Tipo</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/5">
+          {% for fila in explicacion.calificaciones_usuario %}
+            <tr class="transition hover:bg-white/[0.02]">
+              <td class="px-4 py-2 text-slate-200">{{ fila.titulo }}</td>
+              <td class="px-4 py-2 text-xs text-slate-400">{{ fila.generos|join(', ') }}</td>
+              <td class="px-4 py-2 text-right font-semibold text-amber-400">{{ '%.2f'|format(fila.calificacion_usuario) }}</td>
+              <td class="px-4 py-2 text-right text-slate-300">{{ '%.2f'|format(fila.promedio_item) }}</td>
+              <td class="px-4 py-2 text-right font-mono text-xs {{ 'text-emerald-300' if fila.desviacion >= 0 else 'text-rose-300' }}">
+                {{ '%+.2f'|format(fila.desviacion) }}
+              </td>
+              <td class="px-4 py-2 text-right text-slate-400">{{ fila.total_votos }}</td>
+              <td class="px-4 py-2 text-xs text-slate-400">{{ fila.tipo_interaccion }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="mt-3 rounded border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-100">
+      Todavía no hay calificaciones. Vuelve al <a href="{{ url_for('vistas.index') }}" class="underline">inicio</a>
+      y registra algunas interacciones.
+    </p>
+  {% endif %}
+</section>
+
+<section class="mt-8">
+  <h2 class="text-lg font-semibold text-white">Similitud con los usuarios simulados</h2>
+  <p class="mt-1 text-xs text-slate-400">
+    Ordenados por similitud ponderada (similitud × factor de confianza). En verde, gustos parecidos;
+    en rojo, gustos opuestos. Ambos se usan: los afines acercan sus juegos favoritos y los opuestos
+    los alejan. Un solo juego en común da evidencia baja, aunque marque ±100%.
+    {% if resumen.vecinos_con_evidencia %}
+      <span class="text-slate-300">{{ resumen.vecinos_con_evidencia }} de 10 usuarios comparten al menos un juego contigo.</span>
+    {% endif %}
+  </p>
+
+  <div class="mt-3 overflow-x-auto rounded-xl border border-white/5">
+    <table class="min-w-full divide-y divide-white/5 text-sm">
+      <thead class="bg-white/[0.04] text-left text-xs uppercase tracking-wide text-slate-400">
+        <tr>
+          <th class="px-4 py-2 font-semibold">#</th>
+          <th class="px-4 py-2 font-semibold">Usuario simulado</th>
+          <th class="px-4 py-2 font-semibold">Géneros</th>
+          <th class="px-4 py-2 text-right font-semibold">Similitud</th>
+          <th class="px-4 py-2 text-right font-semibold">%</th>
+          <th class="px-4 py-2 text-right font-semibold">Ponderada</th>
+          <th class="px-4 py-2 text-right font-semibold">En común</th>
+          <th class="px-4 py-2 text-right font-semibold">Confianza</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-white/5">
+        {% for sim in explicacion.similitudes %}
+          {% set clase_fila = 'bg-steam/5' if (loop.index <= 3 and sim.similitud > 0) else ('bg-rose-500/5' if sim.similitud < 0 else '') %}
+          <tr class="{{ clase_fila }} transition hover:bg-white/[0.02]">
+            <td class="px-4 py-2 text-slate-500">{{ loop.index }}</td>
+            <td class="px-4 py-2 font-medium text-slate-200">{{ sim.nombre }}</td>
+            <td class="px-4 py-2 text-xs text-slate-400">{{ sim.generos_favoritos|join(', ') }}</td>
+            <td class="px-4 py-2 text-right font-mono text-xs {{ 'text-emerald-300' if sim.similitud > 0 else ('text-rose-300' if sim.similitud < 0 else 'text-slate-400') }}">
+              {{ '%+.4f'|format(sim.similitud) }}
+            </td>
+            <td class="px-4 py-2 text-right text-slate-300">{{ '%.1f'|format(sim.porcentaje) }}%</td>
+            <td class="px-4 py-2 text-right font-mono text-xs text-slate-400">{{ '%+.4f'|format(sim.similitud_ponderada) }}</td>
+            <td class="px-4 py-2 text-right">
+              <span class="text-slate-300">{{ sim.juegos_en_comun }}</span>
+              {% if sim.juegos_en_comun >= 3 %}
+                <span class="ml-1 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300">alta</span>
+              {% elif sim.juegos_en_comun == 2 %}
+                <span class="ml-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-300">media</span>
+              {% elif sim.juegos_en_comun == 1 %}
+                <span class="ml-1 rounded bg-slate-500/15 px-1.5 py-0.5 text-[10px] text-slate-400">baja</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-2 text-right text-slate-400">{{ '%.2f'|format(sim.factor_confianza) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

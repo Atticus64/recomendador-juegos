@@ -1,0 +1,42 @@
+{# Tarjeta de juego. Requiere `juego`, `volver` y `clase` en el contexto. #}
+<article class="{{ clase }} overflow-hidden rounded-lg border border-black/40 bg-panel2 shadow transition hover:border-steam/40">
+  <form method="post" action="{{ url_for('vistas.interaccion', tipo='ver', juego_id=juego.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ url_for('vistas.juego', juego_id=juego.id) }}">
+    <button type="submit" class="block w-full text-left" title="Ver detalle y registrar la vista">
+      <img src="{{ juego.imagen_url }}" alt="Portada de {{ juego.titulo }}" loading="lazy"
+           class="aspect-[460/215] w-full object-cover opacity-90 transition hover:opacity-100">
+      <span class="block px-3 pt-2">
+        <span class="line-clamp-2 block min-h-[2.5rem] text-sm font-semibold text-white">{{ juego.titulo }}</span>
+        <span class="line-clamp-1 block min-h-[1.5rem] text-sm text-white">{{ ', '.join(juego.generos) }}</span>
+        <span class="mt-1 block text-xs font-semibold text-price">
+          {% if juego.precio == 0 %}Gratis{% else %}${{ '%.2f'|format(juego.precio) }}{% endif %}
+        </span>
+      </span>
+    </button>
+  </form>
+
+  <div class="space-y-1 px-3 pt-2 text-xs text-slate-400">
+    <p>
+      <span class="text-amber-400">★</span>
+      {{ '%.2f'|format(juego.promedio_calificacion) }}
+      <span class="text-slate-500">({{ juego.total_votos }} votos)</span>
+    </p>
+    {% if juego.puntuacion_predicha is defined %}
+      <p class="text-steam">Predicción: {{ '%.2f'|format(juego.puntuacion_predicha) }}</p>
+    {% endif %}
+    {% if juego.motivo is defined and juego.motivo %}
+      <p class="line-clamp-2 text-slate-400">{{ juego.motivo }}</p>
+    {% endif %}
+    {% if juego.interaccion_usuario %}
+      <p class="text-emerald-300">
+        Tu registro: {{ '%.1f'|format(juego.interaccion_usuario.calificacion) }} ★
+        <span class="text-slate-500">({{ juego.interaccion_usuario.tipo_interaccion }})</span>
+      </p>
+    {% endif %}
+  </div>
+
+  <div class="mt-2 border-t border-white/5 px-3 py-3">
+    {% include '_acciones_juego.html' %}
+  </div>
+</article>

@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# Base de datos local y secretos
+*.db
+*.db-shm
+*.db-wal
+.env
+
+# Copias locales de referencia (no forman parte del repositorio)
+backup_backend/
+
+# Node / Frontend
+node_modules/
+frontend/dist/

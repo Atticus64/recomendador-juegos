@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ juego.titulo }}{% endblock %}
+
+{% block contenido %}
+<div class="mb-4">
+  <a href="{{ volver }}" class="text-xs text-steam hover:underline">← Volver</a>
+</div>
+
+<article class="overflow-hidden rounded-xl border border-white/5 bg-panel shadow-glow">
+  <img src="{{ juego.imagen_url }}" alt="Portada de {{ juego.titulo }}"
+       class="aspect-[460/215] w-full object-cover">
+
+  <div class="grid gap-6 p-5 md:grid-cols-[1fr_20rem]">
+    <div>
+      <h1 class="text-2xl font-bold text-white">{{ juego.titulo }}</h1>
+      <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+        {% for genero in juego.generos %}
+          <span class="rounded-full bg-steam/10 px-2.5 py-1 text-steam">{{ genero }}</span>
+        {% endfor %}
+        <span class="rounded-full bg-white/5 px-2.5 py-1 text-slate-300">
+          {% if juego.precio == 0 %}Gratis{% else %}${{ '%.2f'|format(juego.precio) }}{% endif %}
+        </span>
+      </div>
+
+      <p class="mt-4 max-w-3xl text-sm leading-relaxed text-slate-300">{{ juego.descripcion }}</p>
+
+      <dl class="mt-5 grid max-w-md grid-cols-2 gap-3 text-sm">
+        <div class="rounded border border-white/5 bg-white/[0.03] px-3 py-2">
+          <dt class="text-xs text-slate-400">Promedio del catálogo</dt>
+          <dd class="mt-1 text-lg font-semibold text-amber-400">
+            ★ {{ '%.2f'|format(juego.promedio_calificacion) }}
+          </dd>
+        </div>
+        <div class="rounded border border-white/5 bg-white/[0.03] px-3 py-2">
+          <dt class="text-xs text-slate-400">Votos registrados</dt>
+          <dd class="mt-1 text-lg font-semibold text-white">{{ juego.total_votos }}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <aside class="rounded-lg border border-white/5 bg-white/[0.03] p-4">
+      <h2 class="text-sm font-semibold text-white">Tu interacción</h2>
+      {% set interaccion = juego.interaccion_usuario %}
+      {% if interaccion %}
+        <p class="mt-2 text-sm text-emerald-300">
+          {{ '%.1f'|format(interaccion.calificacion) }} ★
+          <span class="text-xs text-slate-400">({{ interaccion.tipo_interaccion }})</span>
+        </p>
+        <p class="mt-1 text-[11px] text-slate-500">Actualizado: {{ interaccion.creado_en }}</p>
+      {% else %}
+        <p class="mt-2 text-xs text-slate-400">
+          Aún no has interactuado con este juego. Pulsa una estrella, favorito o comprar para
+          registrarlo; abrir el detalle desde el catálogo registra una vista (3.0).
+        </p>
+      {% endif %}
+
+      <div class="mt-4">
+        {% include '_acciones_juego.html' %}
+      </div>
+    </aside>
+  </div>
+</article>
+{% endblock %}

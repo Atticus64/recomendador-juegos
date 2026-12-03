@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block titulo %}Error{% endblock %}
+
+{% block contenido %}
+<div class="mx-auto max-w-lg rounded-xl border border-white/5 bg-panel p-8 text-center">
+  <p class="text-5xl font-black text-rose-400">500</p>
+  <h1 class="mt-2 text-xl font-semibold text-white">Algo salió mal</h1>
+  <p class="mt-2 text-sm text-slate-400">
+    Revisa la consola del servidor para más detalles.
+  </p>
+  <a href="{{ url_for('vistas.index') }}"
+     class="mt-5 inline-block rounded bg-steam px-4 py-2 text-sm font-semibold text-[#171a21] transition hover:bg-sky-300">
+    Volver al inicio
+  </a>
+</div>
+{% endblock %}

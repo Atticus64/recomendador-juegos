@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block titulo %}Acerca de{% endblock %}
+
+{% block contenido %}
+<div class="mx-auto max-w-4xl">
+  <h1 class="text-2xl font-bold text-white">Acerca del proyecto</h1>
+  <p class="mt-2 text-sm leading-relaxed text-slate-300">
+    SteamRec es un sistema de recomendación de videojuegos con estética Steam. Combina un
+    <strong class="text-white">arranque en frío</strong> por géneros favoritos con
+    <strong class="text-white">similitud del coseno ajustado ítem-ítem</strong> calculada con las
+    calificaciones de usuarios simulados, y expone una explicación matemática de cada recomendación.
+  </p>
+
+  <div class="mt-6 grid gap-4 sm:grid-cols-3">
+    <section class="rounded-xl border border-white/5 bg-panel p-5">
+      <h2 class="text-sm font-semibold text-steam">Integrantes</h2>
+      <ul class="mt-3 space-y-2 text-sm text-slate-300">
+        <li>Nombre del integrante 1</li>
+        <li>Nombre del integrante 2</li>
+        <li>Nombre del integrante 3</li>
+      </ul>
+      <p class="mt-3 text-[11px] text-slate-500">Editar en templates/acerca.html.</p>
+    </section>
+
+    <section class="rounded-xl border border-white/5 bg-panel p-5">
+      <h2 class="text-sm font-semibold text-steam">Materia</h2>
+      <p class="mt-3 text-sm text-slate-300">Sistemas de Soporte para la Decisión (SSD)</p>
+      <p class="mt-1 text-xs text-slate-500">Prácticas · Simulación de recomendador estilo Steam</p>
+    </section>
+
+    <section class="rounded-xl border border-white/5 bg-panel p-5">
+      <h2 class="text-sm font-semibold text-steam">Enlaces</h2>
+      <ul class="mt-3 space-y-2 text-sm">
+        <li><a class="text-steam hover:underline" href="#">Repositorio del proyecto</a></li>
+        <li><a class="text-steam hover:underline" href="#">Documentación / README</a></li>
+        <li><a class="text-steam hover:underline" href="#">Video de presentación</a></li>
+      </ul>
+      <p class="mt-3 text-[11px] text-slate-500">Sustituir por las URLs definitivas.</p>
+    </section>
+  </div>
+
+  <section class="mt-6 rounded-xl border border-white/5 bg-panel p-5">
+    <h2 class="text-sm font-semibold text-white">Tecnologías</h2>
+    <div class="mt-3 flex flex-wrap gap-2 text-xs">
+      {% for tecnologia in ['Python 3.12+', 'Flask', 'SQLite', 'Turso / libSQL', 'Jinja2', 'Tailwind CSS', 'NumPy'] %}
+        <span class="rounded-full bg-white/5 px-2.5 py-1 text-slate-300">{{ tecnologia }}</span>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="mt-6 rounded-xl border border-white/5 bg-panel p-5">
+    <h2 class="text-sm font-semibold text-white">Cómo probar el flujo</h2>
+    <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-300">
+      <li>Crea un usuario con 2 o 3 géneros favoritos en <a class="text-steam hover:underline" href="{{ url_for('vistas.registro') }}">Registro</a>.</li>
+      <li>Observa el carrusel en modo <em>arranque en frío</em> en el inicio.</li>
+      <li>Registra vistas, favoritos, compras y estrellas desde las tarjetas o el detalle.</li>
+      <li>Vuelve al inicio: el modo pasa a <em>coseno ajustado</em> o <em>híbrido</em>.</li>
+      <li>Revisa las tablas y la fórmula en <a class="text-steam hover:underline" href="{{ url_for('vistas.explicacion') }}">Explicación</a>.</li>
+    </ol>
+  </section>
+</div>
+{% endblock %}

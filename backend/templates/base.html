@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Inicio{% endblock %} · SteamRec</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            base: '#171a21',
+            panel: '#1b2838',
+            panel2: '#223447',
+            steam: '#66c0f4',
+            steamdark: '#2a475e',
+            price: '#a4d007',
+          },
+          boxShadow: {
+            glow: '0 0 0 1px rgba(102,192,244,.25), 0 18px 40px -18px rgba(0,0,0,.9)',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body class="min-h-full bg-base text-slate-200 antialiased">
+{% set usuario_actual = g.get('usuario') %}
+
+<header class="sticky top-0 z-30 border-b border-black/50 bg-panel/95 backdrop-blur">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-4 py-3">
+    <a href="{{ url_for('vistas.index') }}" class="flex items-center gap-2 text-lg font-bold text-white">
+      <span class="grid h-8 w-8 place-items-center rounded bg-steamdark text-steam">S</span>
+      SteamRec
+    </a>
+
+    <nav class="flex flex-wrap items-center gap-1 text-sm">
+      {% for endpoint, etiqueta in [
+        ('vistas.index', 'Inicio'),
+        ('vistas.explicacion', 'Explicación'),
+        ('vistas.acerca', 'Acerca de'),
+      ] %}
+        <a href="{{ url_for(endpoint) }}"
+           class="rounded px-3 py-1.5 transition {{ 'bg-steamdark text-white' if request.endpoint == endpoint else 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+          {{ etiqueta }}
+        </a>
+      {% endfor %}
+    </nav>
+
+    <div class="ml-auto flex items-center gap-3 text-sm">
+      {% if usuario_actual %}
+        <span class="hidden text-slate-400 sm:inline">Sesión:</span>
+        <span class="font-semibold text-steam">{{ usuario_actual.nombre }}</span>
+        <form method="post" action="{{ url_for('vistas.salir') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit"
+                  class="rounded border border-white/10 px-3 py-1 text-slate-300 transition hover:bg-white/5 hover:text-white">
+            Cambiar usuario
+          </button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('vistas.registro') }}"
+           class="rounded bg-steam px-3 py-1.5 font-semibold text-[#171a21] transition hover:bg-sky-300">
+          Entrar
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<div class="mx-auto max-w-7xl px-4 pt-4">
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% if mensajes %}
+      <div class="space-y-2">
+        {% for categoria, mensaje in mensajes %}
+          {% set estilos = {
+            'exito': 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200',
+            'error': 'border-rose-500/40 bg-rose-500/10 text-rose-200',
+            'aviso': 'border-amber-500/40 bg-amber-500/10 text-amber-100',
+            'info': 'border-sky-500/40 bg-sky-500/10 text-sky-100',
+          } %}
+          <div class="rounded border px-4 py-2 text-sm {{ estilos.get(categoria, estilos['info']) }}">
+            {{ mensaje }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+</div>
+
+<main class="mx-auto max-w-7xl px-4 py-6">
+  {% block contenido %}{% endblock %}
+</main>
+
+<footer class="mt-10 border-t border-white/5 py-6 text-center text-xs text-slate-500">
+  SteamRec · Sistema de recomendación de videojuegos estilo Steam · Portadas servidas por Steam
+</footer>
+</body>
+</html>

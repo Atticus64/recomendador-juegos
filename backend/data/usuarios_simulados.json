@@ -1,0 +1,193 @@
+[
+  {
+    "nombre": "Carlos (Fanático RPG)",
+    "generos_favoritos": ["RPG", "Aventura"],
+    "calificaciones": [
+      {"app_id": 292030, "calificacion": 5.0},
+      {"app_id": 1245620, "calificacion": 5.0},
+      {"app_id": 1086940, "calificacion": 5.0},
+      {"app_id": 1091500, "calificacion": 4.5},
+      {"app_id": 489830, "calificacion": 4.5},
+      {"app_id": 632470, "calificacion": 4.5},
+      {"app_id": 1593500, "calificacion": 4.0},
+      {"app_id": 1174180, "calificacion": 4.0},
+      {"app_id": 730, "calificacion": 2.0},
+      {"app_id": 1172470, "calificacion": 1.5},
+      {"app_id": 1551360, "calificacion": 2.5},
+      {"app_id": 1240440, "calificacion": 1.0},
+      {"app_id": 238320, "calificacion": 2.0}
+    ]
+  },
+  {
+    "nombre": "Sofía (Competitiva FPS)",
+    "generos_favoritos": ["Shooter", "Acción"],
+    "calificaciones": [
+      {"app_id": 730, "calificacion": 5.0},
+      {"app_id": 782330, "calificacion": 5.0},
+      {"app_id": 1229490, "calificacion": 4.5},
+      {"app_id": 1237970, "calificacion": 5.0},
+      {"app_id": 553850, "calificacion": 4.5},
+      {"app_id": 1172470, "calificacion": 4.5},
+      {"app_id": 548430, "calificacion": 4.0},
+      {"app_id": 220, "calificacion": 4.5},
+      {"app_id": 271590, "calificacion": 3.5},
+      {"app_id": 413150, "calificacion": 1.5},
+      {"app_id": 1086940, "calificacion": 2.0},
+      {"app_id": 255710, "calificacion": 2.0},
+      {"app_id": 632470, "calificacion": 1.5}
+    ]
+  },
+  {
+    "nombre": "Mateo (Amante Indie)",
+    "generos_favoritos": ["Indie", "Plataformas"],
+    "calificaciones": [
+      {"app_id": 367520, "calificacion": 5.0},
+      {"app_id": 504230, "calificacion": 5.0},
+      {"app_id": 1145360, "calificacion": 5.0},
+      {"app_id": 413150, "calificacion": 4.5},
+      {"app_id": 588650, "calificacion": 4.5},
+      {"app_id": 646570, "calificacion": 4.5},
+      {"app_id": 391540, "calificacion": 5.0},
+      {"app_id": 1794680, "calificacion": 4.0},
+      {"app_id": 387290, "calificacion": 4.5},
+      {"app_id": 268910, "calificacion": 4.0},
+      {"app_id": 1240440, "calificacion": 1.0},
+      {"app_id": 1172470, "calificacion": 2.0},
+      {"app_id": 730, "calificacion": 2.5},
+      {"app_id": 271590, "calificacion": 2.5}
+    ]
+  },
+  {
+    "nombre": "Valeria (Veterana del Terror)",
+    "generos_favoritos": ["Terror", "Aventura"],
+    "calificaciones": [
+      {"app_id": 883710, "calificacion": 5.0},
+      {"app_id": 2050650, "calificacion": 5.0},
+      {"app_id": 2124490, "calificacion": 5.0},
+      {"app_id": 214490, "calificacion": 4.5},
+      {"app_id": 739630, "calificacion": 4.5},
+      {"app_id": 238320, "calificacion": 4.5},
+      {"app_id": 1966720, "calificacion": 4.0},
+      {"app_id": 57300, "calificacion": 4.5},
+      {"app_id": 550, "calificacion": 4.0},
+      {"app_id": 264710, "calificacion": 4.0},
+      {"app_id": 413150, "calificacion": 2.0},
+      {"app_id": 1551360, "calificacion": 1.5},
+      {"app_id": 1240440, "calificacion": 1.0}
+    ]
+  },
+  {
+    "nombre": "Diego (Estratega Táctico)",
+    "generos_favoritos": ["Estrategia", "Simulación"],
+    "calificaciones": [
+      {"app_id": 289070, "calificacion": 5.0},
+      {"app_id": 268500, "calificacion": 5.0},
+      {"app_id": 813780, "calificacion": 5.0},
+      {"app_id": 281990, "calificacion": 4.5},
+      {"app_id": 1158310, "calificacion": 4.5},
+      {"app_id": 1466860, "calificacion": 4.5},
+      {"app_id": 427520, "calificacion": 5.0},
+      {"app_id": 294100, "calificacion": 4.5},
+      {"app_id": 646570, "calificacion": 4.0},
+      {"app_id": 1086940, "calificacion": 4.0},
+      {"app_id": 782330, "calificacion": 2.0},
+      {"app_id": 238320, "calificacion": 1.5},
+      {"app_id": 1172470, "calificacion": 1.5}
+    ]
+  },
+  {
+    "nombre": "Lucía (Aventurera Mundo Abierto)",
+    "generos_favoritos": ["Aventura", "Acción"],
+    "calificaciones": [
+      {"app_id": 1174180, "calificacion": 5.0},
+      {"app_id": 292030, "calificacion": 5.0},
+      {"app_id": 1593500, "calificacion": 5.0},
+      {"app_id": 271590, "calificacion": 4.5},
+      {"app_id": 489830, "calificacion": 4.5},
+      {"app_id": 1091500, "calificacion": 4.0},
+      {"app_id": 264710, "calificacion": 4.5},
+      {"app_id": 620, "calificacion": 4.5},
+      {"app_id": 1057090, "calificacion": 4.0},
+      {"app_id": 281990, "calificacion": 2.0},
+      {"app_id": 427520, "calificacion": 2.0},
+      {"app_id": 244210, "calificacion": 2.5},
+      {"app_id": 739630, "calificacion": 2.0}
+    ]
+  },
+  {
+    "nombre": "Andrés (Simulación y Gestión)",
+    "generos_favoritos": ["Simulación", "Deportes y Carreras"],
+    "calificaciones": [
+      {"app_id": 255710, "calificacion": 5.0},
+      {"app_id": 227300, "calificacion": 5.0},
+      {"app_id": 413150, "calificacion": 5.0},
+      {"app_id": 427520, "calificacion": 4.5},
+      {"app_id": 294100, "calificacion": 4.0},
+      {"app_id": 1551360, "calificacion": 4.5},
+      {"app_id": 244210, "calificacion": 4.5},
+      {"app_id": 1240440, "calificacion": 4.0},
+      {"app_id": 289070, "calificacion": 4.0},
+      {"app_id": 264710, "calificacion": 4.0},
+      {"app_id": 374320, "calificacion": 1.5},
+      {"app_id": 883710, "calificacion": 1.5},
+      {"app_id": 1229490, "calificacion": 2.0}
+    ]
+  },
+  {
+    "nombre": "Javier (Soulslike Hardcore)",
+    "generos_favoritos": ["Acción", "RPG"],
+    "calificaciones": [
+      {"app_id": 1245620, "calificacion": 5.0},
+      {"app_id": 374320, "calificacion": 5.0},
+      {"app_id": 814380, "calificacion": 5.0},
+      {"app_id": 367520, "calificacion": 4.5},
+      {"app_id": 1145360, "calificacion": 4.5},
+      {"app_id": 588650, "calificacion": 4.5},
+      {"app_id": 268910, "calificacion": 4.5},
+      {"app_id": 1593500, "calificacion": 4.0},
+      {"app_id": 2050650, "calificacion": 4.0},
+      {"app_id": 782330, "calificacion": 4.0},
+      {"app_id": 413150, "calificacion": 1.5},
+      {"app_id": 227300, "calificacion": 1.0},
+      {"app_id": 255710, "calificacion": 1.5}
+    ]
+  },
+  {
+    "nombre": "Camila (Cooperativo y Sci-Fi)",
+    "generos_favoritos": ["Shooter", "Aventura"],
+    "calificaciones": [
+      {"app_id": 548430, "calificacion": 5.0},
+      {"app_id": 553850, "calificacion": 5.0},
+      {"app_id": 1237970, "calificacion": 4.5},
+      {"app_id": 620, "calificacion": 5.0},
+      {"app_id": 220, "calificacion": 4.5},
+      {"app_id": 550, "calificacion": 4.5},
+      {"app_id": 1966720, "calificacion": 4.5},
+      {"app_id": 739630, "calificacion": 4.0},
+      {"app_id": 105600, "calificacion": 4.0},
+      {"app_id": 1091500, "calificacion": 4.0},
+      {"app_id": 1158310, "calificacion": 1.5},
+      {"app_id": 244210, "calificacion": 2.0},
+      {"app_id": 391540, "calificacion": 2.5}
+    ]
+  },
+  {
+    "nombre": "Sebastián (Retro y Plataformas)",
+    "generos_favoritos": ["Plataformas", "Indie"],
+    "calificaciones": [
+      {"app_id": 504230, "calificacion": 5.0},
+      {"app_id": 387290, "calificacion": 5.0},
+      {"app_id": 1057090, "calificacion": 5.0},
+      {"app_id": 268910, "calificacion": 4.5},
+      {"app_id": 367520, "calificacion": 5.0},
+      {"app_id": 588650, "calificacion": 4.0},
+      {"app_id": 105600, "calificacion": 4.5},
+      {"app_id": 620, "calificacion": 4.5},
+      {"app_id": 391540, "calificacion": 4.5},
+      {"app_id": 1794680, "calificacion": 4.0},
+      {"app_id": 730, "calificacion": 2.0},
+      {"app_id": 2124490, "calificacion": 1.5},
+      {"app_id": 1158310, "calificacion": 2.0}
+    ]
+  }
+]

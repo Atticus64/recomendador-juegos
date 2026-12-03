@@ -1,0 +1,35 @@
+{# Acciones comunes de una tarjeta o del detalle. Requiere `juego` y `volver`. #}
+<div class="space-y-2">
+  <div class="flex flex-wrap gap-2">
+    <form method="post" action="{{ url_for('vistas.interaccion', tipo='favorito', juego_id=juego.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ volver }}">
+      <button type="submit"
+              class="rounded border border-pink-400/30 bg-pink-500/10 px-2.5 py-1 text-xs font-semibold text-pink-200 transition hover:bg-pink-500/20">
+        ♥ Favorito
+      </button>
+    </form>
+    <form method="post" action="{{ url_for('vistas.interaccion', tipo='comprar', juego_id=juego.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ volver }}">
+      <button type="submit"
+              class="rounded border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/20">
+        Comprar / Jugar
+      </button>
+    </form>
+  </div>
+
+  <form method="post" action="{{ url_for('vistas.interaccion', tipo='calificar', juego_id=juego.id) }}"
+        class="flex flex-wrap items-center gap-1">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ volver }}">
+    <span class="mr-1 text-xs text-slate-400">Tu nota:</span>
+    {% set interaccion = juego.interaccion_usuario %}
+    {% for nota in range(1, 6) %}
+      <button type="submit" name="calificacion" value="{{ nota }}" title="{{ nota }} estrella(s)"
+              class="text-lg leading-none transition {{ 'text-amber-400' if interaccion and interaccion.tipo_interaccion == 'calificar' and interaccion.calificacion >= nota else 'text-slate-600 hover:text-amber-300' }}">
+        ★
+      </button>
+    {% endfor %}
+  </form>
+</div>

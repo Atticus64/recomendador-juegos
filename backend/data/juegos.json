@@ -1,0 +1,387 @@
+[
+  {
+    "app_id": 292030,
+    "titulo": "The Witcher 3: Wild Hunt",
+    "descripcion": "RPG de mundo abierto centrado en la historia donde encarnas a Geralt de Rivia buscando a Ciri en un continente devastado por la guerra.",
+    "precio": 39.99,
+    "generos": ["RPG", "Aventura", "Acción"]
+  },
+  {
+    "app_id": 1245620,
+    "titulo": "Elden Ring",
+    "descripcion": "RPG de acción y fantasía oscura creado por FromSoftware con exploración libre por las Tierras Intermedias y combates exigentes.",
+    "precio": 59.99,
+    "generos": ["RPG", "Acción", "Aventura"]
+  },
+  {
+    "app_id": 1086940,
+    "titulo": "Baldur's Gate 3",
+    "descripcion": "RPG táctico basado en Dungeons & Dragons con decisiones profundas, combate por turnos y modo cooperativo.",
+    "precio": 59.99,
+    "generos": ["RPG", "Estrategia", "Aventura"]
+  },
+  {
+    "app_id": 1091500,
+    "titulo": "Cyberpunk 2077",
+    "descripcion": "Aventura RPG de acción en primera persona ambientada en la megalópolis futurista de Night City.",
+    "precio": 59.99,
+    "generos": ["RPG", "Acción", "Shooter"]
+  },
+  {
+    "app_id": 489830,
+    "titulo": "The Elder Scrolls V: Skyrim Special Edition",
+    "descripcion": "Clásico RPG de fantasía épica en mundo abierto con cientos de misiones, gremios y libertad total de progresión.",
+    "precio": 39.99,
+    "generos": ["RPG", "Aventura"]
+  },
+  {
+    "app_id": 374320,
+    "titulo": "DARK SOULS III",
+    "descripcion": "RPG de acción desafiante con combates tácticos contra jefes colosales en un reino crepuscular.",
+    "precio": 59.99,
+    "generos": ["RPG", "Acción"]
+  },
+  {
+    "app_id": 814380,
+    "titulo": "Sekiro: Shadows Die Twice",
+    "descripcion": "Aventura de acción en el Japón Sengoku centrada en el sigilo, la postura y los duelos de katana.",
+    "precio": 59.99,
+    "generos": ["Acción", "Aventura"]
+  },
+  {
+    "app_id": 1174180,
+    "titulo": "Red Dead Redemption 2",
+    "descripcion": "Historia épica de forajidos en el ocaso del Salvaje Oeste estadounidense con un mundo abierto vivo.",
+    "precio": 59.99,
+    "generos": ["Acción", "Aventura"]
+  },
+  {
+    "app_id": 271590,
+    "titulo": "Grand Theft Auto V",
+    "descripcion": "Acción y mundo abierto en Los Santos protagonizado por tres criminales con historias entrelazadas.",
+    "precio": 29.99,
+    "generos": ["Acción", "Aventura", "Shooter"]
+  },
+  {
+    "app_id": 1593500,
+    "titulo": "God of War",
+    "descripcion": "Kratos y su hijo Atreus emprenden un viaje por los reinos nórdicos combinando combate visceral y narrativa.",
+    "precio": 49.99,
+    "generos": ["Acción", "Aventura", "RPG"]
+  },
+  {
+    "app_id": 1145360,
+    "titulo": "Hades",
+    "descripcion": "Roguelike de acción ágil donde Zagreo intenta escapar del Inframundo con bendiciones de los dioses del Olimpo.",
+    "precio": 24.99,
+    "generos": ["Indie", "Acción", "RPG"]
+  },
+  {
+    "app_id": 367520,
+    "titulo": "Hollow Knight",
+    "descripcion": "Metroidvania dibujado a mano que explora el vasto reino subterráneo en ruinas de Hallownest.",
+    "precio": 14.99,
+    "generos": ["Indie", "Plataformas", "Aventura"]
+  },
+  {
+    "app_id": 504230,
+    "titulo": "Celeste",
+    "descripcion": "Plataformas de precisión exigente sobre la travesía de Madeline para escalar la montaña Celeste.",
+    "precio": 19.99,
+    "generos": ["Indie", "Plataformas"]
+  },
+  {
+    "app_id": 413150,
+    "titulo": "Stardew Valley",
+    "descripcion": "Simulador de granja y vida rural donde cultivas, crías animales, exploras minas y convives con el pueblo.",
+    "precio": 14.99,
+    "generos": ["Indie", "Simulación", "RPG"]
+  },
+  {
+    "app_id": 105600,
+    "titulo": "Terraria",
+    "descripcion": "Aventura sandbox en 2D para excavar, construir, explorar biomas y derrotar jefes junto a amigos.",
+    "precio": 9.99,
+    "generos": ["Indie", "Aventura", "Acción"]
+  },
+  {
+    "app_id": 588650,
+    "titulo": "Dead Cells",
+    "descripcion": "Roguevania en 2D con combate fluido, decenas de armas y castillos que cambian en cada partida.",
+    "precio": 24.99,
+    "generos": ["Indie", "Acción", "Plataformas"]
+  },
+  {
+    "app_id": 646570,
+    "titulo": "Slay the Spire",
+    "descripcion": "Construcción de mazos roguelike donde escalas una torre combinando cartas, reliquias y estrategia táctica.",
+    "precio": 24.99,
+    "generos": ["Indie", "Estrategia"]
+  },
+  {
+    "app_id": 632470,
+    "titulo": "Disco Elysium - The Final Cut",
+    "descripcion": "RPG narrativo de investigación policial donde tus habilidades internas moldean cada diálogo y decisión.",
+    "precio": 39.99,
+    "generos": ["RPG", "Indie", "Aventura"]
+  },
+  {
+    "app_id": 391540,
+    "titulo": "Undertale",
+    "descripcion": "RPG indie inolvidable donde puedes derrotar enemigos o perdonarlos mediante mecánicas únicas.",
+    "precio": 9.99,
+    "generos": ["Indie", "RPG"]
+  },
+  {
+    "app_id": 1794680,
+    "titulo": "Vampire Survivors",
+    "descripcion": "Supervivencia gótica casual con elementos roguelite donde aguantas hordas crecientes con mejoras automáticas.",
+    "precio": 4.99,
+    "generos": ["Indie", "Acción"]
+  },
+  {
+    "app_id": 730,
+    "titulo": "Counter-Strike 2",
+    "descripcion": "Shooter táctico competitivo por equipos 5v5 centrado en precisión, economía y control de mapas.",
+    "precio": 0.0,
+    "generos": ["Shooter", "Acción", "Estrategia"]
+  },
+  {
+    "app_id": 782330,
+    "titulo": "DOOM Eternal",
+    "descripcion": "Shooter frenético en primera persona donde el DOOM Slayer combate invasiones demoníacas a toda velocidad.",
+    "precio": 39.99,
+    "generos": ["Shooter", "Acción"]
+  },
+  {
+    "app_id": 1229490,
+    "titulo": "ULTRAKILL",
+    "descripcion": "Retro-shooter ultrarrápido que premia la movilidad extrema, combos de armas y estilo sin pausa.",
+    "precio": 24.99,
+    "generos": ["Shooter", "Indie", "Acción"]
+  },
+  {
+    "app_id": 1237970,
+    "titulo": "Titanfall 2",
+    "descripcion": "Shooter de ciencia ficción con campaña aclamada que combina parkour de pilotos y combates en titanes.",
+    "precio": 29.99,
+    "generos": ["Shooter", "Acción", "Aventura"]
+  },
+  {
+    "app_id": 620,
+    "titulo": "Portal 2",
+    "descripcion": "Aventura de puzles en primera persona en las instalaciones de Aperture Science usando la pistola de portales.",
+    "precio": 9.99,
+    "generos": ["Aventura", "Plataformas"]
+  },
+  {
+    "app_id": 220,
+    "titulo": "Half-Life 2",
+    "descripcion": "Shooter narrativo de ciencia ficción icónico con física interactiva y combates contra la Alianza.",
+    "precio": 9.99,
+    "generos": ["Shooter", "Acción", "Aventura"]
+  },
+  {
+    "app_id": 550,
+    "titulo": "Left 4 Dead 2",
+    "descripcion": "Shooter cooperativo de supervivencia zombi para cuatro jugadores en campañas frenéticas.",
+    "precio": 9.99,
+    "generos": ["Shooter", "Terror", "Acción"]
+  },
+  {
+    "app_id": 548430,
+    "titulo": "Deep Rock Galactic",
+    "descripcion": "Shooter cooperativo espacial con enanos mineros, cuevas destructibles y oleadas alienígenas.",
+    "precio": 29.99,
+    "generos": ["Shooter", "Acción", "Indie"]
+  },
+  {
+    "app_id": 553850,
+    "titulo": "HELLDIVERS 2",
+    "descripcion": "Shooter cooperativo en tercera persona contra hordas alienígenas usando estratagemas y trabajo en equipo.",
+    "precio": 39.99,
+    "generos": ["Shooter", "Acción"]
+  },
+  {
+    "app_id": 1172470,
+    "titulo": "Apex Legends",
+    "descripcion": "Battle Royale gratuito basado en escuadrones y leyendas con habilidades tácticas únicas.",
+    "precio": 0.0,
+    "generos": ["Shooter", "Acción"]
+  },
+  {
+    "app_id": 883710,
+    "titulo": "Resident Evil 2",
+    "descripcion": "Reimaginación del clásico survival horror en Raccoon City protagonizado por Leon y Claire.",
+    "precio": 39.99,
+    "generos": ["Terror", "Acción", "Aventura"]
+  },
+  {
+    "app_id": 2050650,
+    "titulo": "Resident Evil 4",
+    "descripcion": "Survival horror de acción moderno donde Leon S. Kennedy rescata a la hija del presidente en una aldea hostil.",
+    "precio": 39.99,
+    "generos": ["Terror", "Acción", "Shooter"]
+  },
+  {
+    "app_id": 2124490,
+    "titulo": "SILENT HILL 2",
+    "descripcion": "Terror psicológico atmosférico donde James Sunderland busca respuestas entre la niebla de Silent Hill.",
+    "precio": 69.99,
+    "generos": ["Terror", "Aventura"]
+  },
+  {
+    "app_id": 214490,
+    "titulo": "Alien: Isolation",
+    "descripcion": "Survival horror de sigilo y tensión extrema huyendo de un Xenomorfo implacable en la estación Sevastopol.",
+    "precio": 39.99,
+    "generos": ["Terror", "Aventura"]
+  },
+  {
+    "app_id": 739630,
+    "titulo": "Phasmophobia",
+    "descripcion": "Investigación paranormal cooperativa para cuatro jugadores identificando espectros con equipo especializado.",
+    "precio": 19.99,
+    "generos": ["Terror", "Indie", "Simulación"]
+  },
+  {
+    "app_id": 238320,
+    "titulo": "Outlast",
+    "descripcion": "Terror en primera persona sin armas donde solo cuentas con una cámara con visión nocturna para sobrevivir.",
+    "precio": 19.99,
+    "generos": ["Terror", "Indie"]
+  },
+  {
+    "app_id": 1966720,
+    "titulo": "Lethal Company",
+    "descripcion": "Terror cooperativo cómico donde recolectas chatarra en lunas abandonadas llenas de trampas y criaturas.",
+    "precio": 9.99,
+    "generos": ["Terror", "Indie", "Aventura"]
+  },
+  {
+    "app_id": 57300,
+    "titulo": "Amnesia: The Dark Descent",
+    "descripcion": "Clásico del terror psicológico en un castillo sombrío evitando horrores mientras conservas la cordura.",
+    "precio": 19.99,
+    "generos": ["Terror", "Indie", "Aventura"]
+  },
+  {
+    "app_id": 289070,
+    "titulo": "Sid Meier's Civilization VI",
+    "descripcion": "Estrategia por turnos 4X para construir un imperio desde la Edad Antigua hasta la era espacial.",
+    "precio": 59.99,
+    "generos": ["Estrategia", "Simulación"]
+  },
+  {
+    "app_id": 268500,
+    "titulo": "XCOM 2",
+    "descripcion": "Estrategia táctica por turnos donde diriges la resistencia humana contra una ocupación alienígena.",
+    "precio": 59.99,
+    "generos": ["Estrategia", "RPG"]
+  },
+  {
+    "app_id": 813780,
+    "titulo": "Age of Empires II: Definitive Edition",
+    "descripcion": "Estrategia en tiempo real legendaria con decenas de civilizaciones históricas remasterizadas.",
+    "precio": 19.99,
+    "generos": ["Estrategia"]
+  },
+  {
+    "app_id": 281990,
+    "titulo": "Stellaris",
+    "descripcion": "Gran estrategia espacial para explorar galaxias, negociar diplomacia y gestionar imperios interestelares.",
+    "precio": 39.99,
+    "generos": ["Estrategia", "Simulación"]
+  },
+  {
+    "app_id": 1158310,
+    "titulo": "Crusader Kings III",
+    "descripcion": "Gran estrategia dinástica medieval centrada en intrigas, linajes y guerras feudales.",
+    "precio": 49.99,
+    "generos": ["Estrategia", "RPG", "Simulación"]
+  },
+  {
+    "app_id": 1466860,
+    "titulo": "Age of Empires IV: Anniversary Edition",
+    "descripcion": "Estrategia en tiempo real moderna que revive batallas históricas con campañas documentales.",
+    "precio": 39.99,
+    "generos": ["Estrategia"]
+  },
+  {
+    "app_id": 255710,
+    "titulo": "Cities: Skylines",
+    "descripcion": "Simulador de construcción y gestión urbana con control total del tráfico, economía y servicios.",
+    "precio": 29.99,
+    "generos": ["Simulación", "Estrategia"]
+  },
+  {
+    "app_id": 227300,
+    "titulo": "Euro Truck Simulator 2",
+    "descripcion": "Simulador relajante de transporte de carga recorriendo carreteras y ciudades de toda Europa.",
+    "precio": 19.99,
+    "generos": ["Simulación", "Deportes y Carreras"]
+  },
+  {
+    "app_id": 427520,
+    "titulo": "Factorio",
+    "descripcion": "Simulación e ingeniería industrial para diseñar fábricas automatizadas en un planeta alienígena.",
+    "precio": 35.0,
+    "generos": ["Simulación", "Estrategia", "Indie"]
+  },
+  {
+    "app_id": 294100,
+    "titulo": "RimWorld",
+    "descripcion": "Simulador de colonias espaciales guiado por un narrador inteligente que genera historias emergentes.",
+    "precio": 34.99,
+    "generos": ["Simulación", "Estrategia", "Indie"]
+  },
+  {
+    "app_id": 264710,
+    "titulo": "Subnautica",
+    "descripcion": "Supervivencia y exploración submarina en un planeta oceánico lleno de biomas profundos y misterios.",
+    "precio": 29.99,
+    "generos": ["Aventura", "Simulación", "Indie"]
+  },
+  {
+    "app_id": 1551360,
+    "titulo": "Forza Horizon 5",
+    "descripcion": "Carreras en mundo abierto ambientadas en paisajes variados de México con cientos de vehículos.",
+    "precio": 59.99,
+    "generos": ["Deportes y Carreras", "Simulación"]
+  },
+  {
+    "app_id": 244210,
+    "titulo": "Assetto Corsa",
+    "descripcion": "Simulador de automovilismo realista con física avanzada de circuitos y gran soporte de comunidad.",
+    "precio": 19.99,
+    "generos": ["Deportes y Carreras", "Simulación"]
+  },
+  {
+    "app_id": 1240440,
+    "titulo": "EA SPORTS FC 24",
+    "descripcion": "Simulador de fútbol con licencias oficiales, modo carrera y competencias en línea.",
+    "precio": 69.99,
+    "generos": ["Deportes y Carreras", "Simulación"]
+  },
+  {
+    "app_id": 387290,
+    "titulo": "Ori and the Blind Forest: Definitive Edition",
+    "descripcion": "Plataformas emotivo con arte pictórico y movilidad acrobática por un bosque mágico en peligro.",
+    "precio": 19.99,
+    "generos": ["Plataformas", "Indie", "Aventura"]
+  },
+  {
+    "app_id": 1057090,
+    "titulo": "Ori and the Will of the Wisps",
+    "descripcion": "Secuela de plataformas y aventura con combates refinados, jefes memorables y banda sonora orquestal.",
+    "precio": 29.99,
+    "generos": ["Plataformas", "Indie", "Aventura"]
+  },
+  {
+    "app_id": 268910,
+    "titulo": "Cuphead",
+    "descripcion": "Run and gun y plataformas clásico inspirado en animación de los años 30 con duelos contra jefes.",
+    "precio": 19.99,
+    "generos": ["Plataformas", "Indie", "Acción"]
+  }
+]
