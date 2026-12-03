@@ -186,40 +186,42 @@ class TestSeedYMotorRecomendacion(unittest.TestCase):
         ids_rec = {j["id"] for j in recs["recomendaciones"]}
         self.assertTrue(ids_vistos.isdisjoint(ids_rec))
 
-        # Predicción usuario-usuario: lo primero es colaborativo y por afinidad positiva.
+        # Predicción usuario-usuario: lo primero es colaborativo y usa afines y opuestos.
         primero = recs["recomendaciones"][0]
         self.assertEqual(primero["fuente"], "coseno_ajustado")
-        self.assertIn("Afinidad con", primero["motivo"])
         self.assertGreaterEqual(primero["puntuacion_predicha"], 4.5)
-        # Todas las similitudes usadas en la predicción deben ser positivas.
-        self.assertEqual(recs["vecinos_usados"], recs["vecinos_positivos"])
+        # Se usan todos los vecinos con similitud distinta de cero.
+        self.assertEqual(
+            recs["vecinos_usados"],
+            recs["vecinos_positivos"] + recs["vecinos_negativos"],
+        )
 
-    def test_usuario_opuesto_a_todos_cae_en_arranque_en_frio(self) -> None:
-        # Juego votado por un único simulado: calificar lo contrario produce similitud -1
-        # y ninguna similitud positiva, así que el motor debe usar arranque en frío.
+    def test_usuario_sin_senal_compartida_cae_en_arranque_en_frio(self) -> None:
+        # Calificar exactamente en la media de los simulados deja todas las desviaciones a 0:
+        # no hay vecinos con evidencia, así que el motor debe usar arranque en frío.
         fila = query_one(
             """
-            SELECT i.juego_id, i.usuario_id, i.calificacion
+            SELECT i.juego_id, AVG(i.calificacion) AS media
             FROM interacciones i JOIN usuarios u ON u.id = i.usuario_id
             WHERE u.es_simulado = 1
-            GROUP BY i.juego_id HAVING COUNT(*) = 1
+            GROUP BY i.juego_id HAVING COUNT(*) >= 2
             LIMIT 1
             """,
             db_path=self.db_path,
         )
-        usuario = recomendador.crear_usuario("Opuesto", ["RPG"], db_path=self.db_path)
-        nota = 1.0 if fila["calificacion"] >= 3.0 else 5.0
+        usuario = recomendador.crear_usuario("Sin señal", ["RPG"], db_path=self.db_path)
         recomendador.registrar_interaccion(
-            usuario["id"], fila["juego_id"], "calificar", nota, db_path=self.db_path
+            usuario["id"], fila["juego_id"], "calificar", fila["media"], db_path=self.db_path
         )
         sims = recomendador.calcular_similitudes(usuario["id"], db_path=self.db_path)
-        self.assertFalse([s for s in sims if s["similitud_ponderada"] > 1e-9])
+        self.assertFalse([s for s in sims if abs(s["similitud_ponderada"]) > 1e-9])
 
         recs = recomendador.obtener_recomendaciones(
             usuario["id"], limite=5, db_path=self.db_path
         )
         self.assertEqual(recs["modo"], "arranque_en_frio")
         self.assertEqual(recs["vecinos_positivos"], 0)
+        self.assertEqual(recs["vecinos_negativos"], 0)
         self.assertEqual(recs["vecinos_usados"], 0)
 
     def test_promedio_item_excluye_al_usuario_activo(self) -> None:

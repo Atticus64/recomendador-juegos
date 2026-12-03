@@ -551,28 +551,29 @@ def obtener_recomendaciones(
             "recomendaciones": recs,
         }
 
-    # Coseno ajustado usuario-usuario: solo las similitudes positivas (afines) deciden.
+    # Coseno ajustado usuario-usuario: afines acercan y opuestos alejan.
     promedios_raw = calcular_promedios_items(
         excluir_usuario_id=usuario_id, db_path=db_path
     )
     promedios = {jid: info["promedio"] for jid, info in promedios_raw.items()}
 
     similitudes = calcular_similitudes(usuario_id, db_path=db_path)
-    vecinos_positivos = [
-        s for s in similitudes if float(s["similitud_ponderada"]) > 1e-9
-    ]
+    vecinos = [s for s in similitudes if abs(float(s["similitud_ponderada"])) > 1e-9]
+    vecinos_positivos = sum(
+        1 for s in vecinos if float(s["similitud_ponderada"]) > 0
+    )
     vecinos_negativos = sum(
-        1 for s in similitudes if float(s["similitud_ponderada"]) < -1e-9
+        1 for s in vecinos if float(s["similitud_ponderada"]) < 0
     )
 
-    if not vecinos_positivos:
+    if not vecinos:
         recs = _recomendar_arranque_en_frio(usuario, candidatos, limite)
         return {
             "usuario": usuario,
             "modo": "arranque_en_frio",
             "total_interacciones": len(interacciones_u),
             "vecinos_positivos": 0,
-            "vecinos_negativos": vecinos_negativos,
+            "vecinos_negativos": 0,
             "vecinos_usados": 0,
             "recomendaciones": recs,
         }
@@ -587,34 +588,48 @@ def obtener_recomendaciones(
         media_j = promedios.get(jid, 3.0)
         num = 0.0
         den = 0.0
-        usados_vecinos: list[tuple[float, str]] = []
+        aportes_positivos: list[tuple[float, str]] = []
+        aportes_negativos: list[tuple[float, str]] = []
 
-        for vecino in vecinos_positivos:
+        for vecino in vecinos:
             vid = vecino["usuario_simulado_id"]
             sim = float(vecino["similitud_ponderada"])
             rating_v = matriz_simulados.get(vid, {}).get(jid)
             if rating_v is None:
                 continue
-            num += sim * (rating_v - media_j)
+            aporte = sim * (rating_v - media_j)
+            num += aporte
             den += abs(sim)
-            usados_vecinos.append((sim, vecino["nombre"]))
+            if aporte > 1e-9:
+                aportes_positivos.append((aporte, vecino["nombre"]))
+            elif aporte < -1e-9:
+                aportes_negativos.append((-aporte, vecino["nombre"]))
 
         if den > 0.0:
             pred = _clamp(media_j + (num / den), 1.0, 5.0)
             score_ranking = media_j + (num / (den + 0.5))
-            usados_vecinos.sort(key=lambda item: item[0], reverse=True)
-            motivo = (
-                "Afinidad con " + ", ".join(nombre for _, nombre in usados_vecinos[:2])
-                if usados_vecinos
-                else "Similar a usuarios afines"
-            )
+            aportes_positivos.sort(key=lambda item: item[0], reverse=True)
+            aportes_negativos.sort(key=lambda item: item[0], reverse=True)
+
+            motivos: list[str] = []
+            if aportes_positivos:
+                motivos.append(
+                    "Afinidad con "
+                    + ", ".join(nombre for _, nombre in aportes_positivos[:2])
+                )
+            if aportes_negativos:
+                motivos.append(
+                    "contraste con "
+                    + ", ".join(nombre for _, nombre in aportes_negativos[:2])
+                )
+
             colaborativos.append(
                 {
                     **juego,
                     "puntuacion_predicha": round(pred, 2),
                     "score_ranking": round(score_ranking, 4),
                     "fuente": "coseno_ajustado",
-                    "motivo": motivo,
+                    "motivo": " · ".join(motivos) or "Similar a usuarios con gustos afines",
                 }
             )
 
@@ -638,9 +653,9 @@ def obtener_recomendaciones(
         "usuario": usuario,
         "modo": modo,
         "total_interacciones": len(interacciones_u),
-        "vecinos_positivos": len(vecinos_positivos),
+        "vecinos_positivos": vecinos_positivos,
         "vecinos_negativos": vecinos_negativos,
-        "vecinos_usados": len(vecinos_positivos),
+        "vecinos_usados": len(vecinos),
         "recomendaciones": seleccion,
     }
 
@@ -691,7 +706,7 @@ def obtener_explicacion(
 
     similitudes = calcular_similitudes(usuario_id, db_path=db_path)
     for sim in similitudes:
-        sim["usado_en_prediccion"] = float(sim["similitud_ponderada"]) > 1e-9
+        sim["usado_en_prediccion"] = abs(float(sim["similitud_ponderada"])) > 1e-9
     vecinos_positivos = sum(1 for s in similitudes if s["similitud_ponderada"] > 1e-9)
     vecinos_negativos = sum(1 for s in similitudes if s["similitud_ponderada"] < -1e-9)
     vecinos_con_evidencia = sum(1 for s in similitudes if s["juegos_en_comun"] > 0)
@@ -701,7 +716,7 @@ def obtener_explicacion(
         "calificaciones_usuario": calificaciones_usuario,
         "similitudes": similitudes,
         "resumen": {
-            "metodo": "usuario-usuario (coseno ajustado, solo afines)",
+            "metodo": "usuario-usuario (coseno ajustado, afines y opuestos)",
             "total_interacciones": len(calificaciones_usuario),
             "vecinos_positivos": vecinos_positivos,
             "vecinos_negativos": vecinos_negativos,
@@ -710,15 +725,14 @@ def obtener_explicacion(
                 "sim(u, v) = sum((R_u,i - R̄_i)*(R_v,i - R̄_i)) / "
                 "(sqrt(sum((R_u,i - R̄_i)^2)) * sqrt(sum((R_v,i - R̄_i)^2)))\n"
                 "R̂(u, j) = R̄_j + sum(sim(u,v)*(R_v,j - R̄_j)) / sum(|sim(u,v)|), "
-                "solo con sim(u,v) > 0"
+                "con sim(u,v) ≠ 0"
             ),
             "descripcion": (
                 "La tabla compara tus gustos con los 10 arquetipos: cada calificación se centra restándole "
                 "el promedio del juego entre los demás usuarios (R̄_i, sin contarte a ti), así se neutraliza "
-                "si un juego es muy popular o exigente. Solo las similitudes positivas (afines) se usan para "
-                "predecir: acercan los juegos que esos usuarios valoran por encima de la media. Las "
-                "similitudes negativas (opuestos) se muestran como referencia, pero no influyen en las "
-                "recomendaciones."
+                "si un juego es muy popular o exigente. Positivo = afín, negativo = opuesto. Las "
+                "recomendaciones usan el coseno ajustado usuario-usuario con ambos signos: los afines "
+                "acercan los juegos que valoran por encima de la media y los opuestos los alejan."
             ),
         },
     }

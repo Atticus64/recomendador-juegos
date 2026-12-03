@@ -19,7 +19,7 @@
     </div>
     <div class="rounded border border-white/5 bg-panel px-3 py-2 text-center">
       <p class="text-lg font-semibold text-rose-300">{{ resumen.vecinos_negativos }}</p>
-      <p class="text-slate-400">opuestos (ref.)</p>
+      <p class="text-slate-400">opuestos</p>
     </div>
   </div>
 </div>
@@ -82,8 +82,8 @@
   <h2 class="text-lg font-semibold text-white">Similitud con los usuarios simulados</h2>
   <p class="mt-1 text-xs text-slate-400">
     Ordenados por similitud ponderada (similitud × factor de confianza). En verde, gustos parecidos;
-    en rojo, gustos opuestos. Solo las similitudes positivas (afines) se usan para recomendar; las
-    negativas se muestran como referencia. Un solo juego en común da evidencia baja, aunque marque ±100%.
+    en rojo, gustos opuestos. Ambos se usan: los afines acercan sus juegos favoritos y los opuestos
+    los alejan. Un solo juego en común da evidencia baja, aunque marque ±100%.
     {% if resumen.vecinos_con_evidencia %}
       <span class="text-slate-300">{{ resumen.vecinos_con_evidencia }} de 10 usuarios comparten al menos un juego contigo.</span>
     {% endif %}

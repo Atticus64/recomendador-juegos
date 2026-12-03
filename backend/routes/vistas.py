@@ -30,11 +30,11 @@ MODO_INFO: dict[str, tuple[str, str]] = {
     ),
     "coseno_ajustado": (
         "Coseno ajustado (usuario–usuario)",
-        "Juegos que valoran usuarios simulados afines a ti (solo similitudes positivas).",
+        "Juegos afines a lo que valoran usuarios parecidos a ti y alejados de los opuestos.",
     ),
     "hibrido": (
         "Híbrido",
-        "Juegos recomendados por usuarios afines, completados por arranque en frío.",
+        "Juegos recomendados por usuarios afines y opuestos, completados por arranque en frío.",
     ),
 }
 

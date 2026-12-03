@@ -46,8 +46,7 @@ def test_registro_crea_usuario_y_arranca_en_frio(client: FlaskClient) -> None:
     html = client.get("/").get_data(as_text=True)
     assert "Hola, Profesor Demo" in html
     assert "Arranque en frío" in html
-    assert "afines usados" in html
-    assert "opuestos (referencia)" not in html
+    assert "afines" in html and "opuestos" in html
     assert "Para ti" in html
     assert "Más recomendaciones para ti" in html
     assert "Ver catálogo general" in html
