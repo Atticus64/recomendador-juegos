@@ -12,17 +12,33 @@
     opuestos alejan), y expone una explicación matemática de cada recomendación.
   </p>
 
-  <div class="mt-6 grid gap-4 sm:grid-cols-3">
-    <section class="rounded-xl border border-white/5 bg-panel p-5">
-      <h2 class="text-sm font-semibold text-steam">Integrantes</h2>
-      <ul class="mt-3 space-y-2 text-sm text-slate-300">
-        <li>Nombre del integrante 1</li>
-        <li>Nombre del integrante 2</li>
-        <li>Nombre del integrante 3</li>
-      </ul>
-      <p class="mt-3 text-[11px] text-slate-500">Editar en templates/acerca.html.</p>
-    </section>
+  <section class="mt-8 rounded-xl border border-white/5 bg-panel p-5">
+    <h2 class="text-sm font-semibold text-steam">Integrantes del equipo</h2>
+    <div class="mt-4 grid gap-4 sm:grid-cols-3">
+      <article class="flex flex-col items-center rounded-xl border border-white/5 bg-panel2/60 p-4 text-center">
+        <img src="{{ url_for('static', filename='integrantes/david-montes.jpeg') }}"
+             alt="David Hiram Montes García" loading="lazy"
+             class="h-32 w-32 rounded-full object-cover ring-2 ring-steam/40">
+        <h3 class="mt-3 text-sm font-semibold text-white">David Hiram Montes García</h3>
+      </article>
 
+      <article class="flex flex-col items-center rounded-xl border border-white/5 bg-panel2/60 p-4 text-center">
+        <img src="{{ url_for('static', filename='integrantes/jonathan-alcantar.jpeg') }}"
+             alt="Jonathan Elian Alcántar Cedano" loading="lazy"
+             class="h-32 w-32 rounded-full object-cover ring-2 ring-steam/40">
+        <h3 class="mt-3 text-sm font-semibold text-white">Jonathan Elian Alcántar Cedano</h3>
+      </article>
+
+      <article class="flex flex-col items-center rounded-xl border border-white/5 bg-panel2/60 p-4 text-center">
+        <img src="{{ url_for('static', filename='integrantes/julia-puente.jpeg') }}"
+             alt="Julia Itzayana Puente Valenzuela" loading="lazy"
+             class="h-32 w-32 rounded-full object-cover ring-2 ring-steam/40">
+        <h3 class="mt-3 text-sm font-semibold text-white">Julia Itzayana Puente Valenzuela</h3>
+      </article>
+    </div>
+  </section>
+
+  <div class="mt-6 grid gap-4 sm:grid-cols-2">
     <section class="rounded-xl border border-white/5 bg-panel p-5">
       <h2 class="text-sm font-semibold text-steam">Materia</h2>
       <p class="mt-3 text-sm text-slate-300">Sistemas de Soporte para la Decisión (SSD)</p>
