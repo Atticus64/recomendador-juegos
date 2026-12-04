@@ -94,7 +94,7 @@ Los errores de validación devuelven `400` y los recursos inexistentes `404`, si
 | `/` | Banner del modo activo, carrusel "Para ti" y catálogo filtrable |
 | `/juego/<id>` | Detalle, acciones e historial del usuario |
 | `/explicacion` | Tabla de calificaciones vs. $\bar{R}_i$ y similitudes frente a los 10 simulados |
-| `/acerca` | Integrantes, materia, enlaces y guion de prueba |
+| `/acerca` | Integrantes, materia y guion de prueba |
 
 Las acciones de tarjeta envían formularios `POST` (patrón PRG) y muestran un *flash* con el resultado real del motor, incluida la regla de prioridad ("se conservó la calificación explícita previa"). Los formularios usan un token CSRF de sesión (desactivable con `CSRF_ENABLED=0`).
 
@@ -363,4 +363,3 @@ De acuerdo con [Plan_de_Trabajo_-_Flask_SQLite_Turso_Steam.md](Plan_de_Trabajo_-
 
 * Frontend principal en React + Vite + Tailwind CSS (`frontend/`), consumiendo la API ya disponible.
 * Completar el despliegue en Render con la cuenta real y verificar el health check (`/api/salud`).
-* Sustituir los enlaces placeholder de `/acerca` por las URLs definitivas.
