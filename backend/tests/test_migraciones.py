@@ -73,3 +73,49 @@ def test_seed_reset_vuelve_a_cargar_todo(tmp_path) -> None:
     assert resumen["omitido"] is False
     assert resumen["juegos"] == 55
     assert resumen["usuarios_simulados"] == 10
+
+
+def test_replica_se_abre_una_vez_y_solo_sincroniza_al_escribir(monkeypatch, tmp_path) -> None:
+    """Modo réplica: lecturas locales sin red; sync al arrancar y tras cada escritura."""
+    import sqlite3
+    import sys
+    import types
+
+    llamadas = {"connect": 0, "sync": 0}
+
+    class ConexionReplica:
+        def __init__(self, path):
+            self._conn = sqlite3.connect(path, check_same_thread=False)
+
+        def cursor(self):
+            return self._conn.cursor()
+
+        def commit(self):
+            self._conn.commit()
+
+        def rollback(self):
+            self._conn.rollback()
+
+        def sync(self):
+            llamadas["sync"] += 1
+
+    def connect(path, **kwargs):
+        llamadas["connect"] += 1
+        assert kwargs["sync_url"] == "libsql://falso.turso.io"
+        return ConexionReplica(path)
+
+    monkeypatch.setitem(sys.modules, "libsql", types.SimpleNamespace(connect=connect))
+    monkeypatch.setenv("TURSO_DATABASE_URL", "libsql://falso.turso.io")
+    monkeypatch.setenv("TURSO_USE_REPLICA", "1")
+    monkeypatch.setenv("SQLITE_DB_PATH", str(tmp_path / "x.db"))
+    monkeypatch.setattr(db, "BASE_DIR", tmp_path)
+    monkeypatch.setattr(db, "_replica_conn", None)
+
+    db.execute("CREATE TABLE t (v INTEGER)")
+    assert llamadas == {"connect": 1, "sync": 2}  # sync inicial + sync tras escribir
+
+    db.execute("INSERT INTO t (v) VALUES (?)", (7,))
+    assert db.query_all("SELECT v FROM t") == [{"v": 7}]
+    assert db.query_one("SELECT v FROM t") == {"v": 7}
+    assert llamadas == {"connect": 1, "sync": 3}  # las lecturas no tocan la red
+    assert db.backend_info()["modo"] == "replica"

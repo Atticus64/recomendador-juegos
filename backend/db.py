@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import os
 import sqlite3
+import threading
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator, Sequence
@@ -25,28 +26,50 @@ def _resolve_sqlite_path(db_path: str | Path | None = None) -> Path:
     return DEFAULT_SQLITE_PATH
 
 
+# Réplica embebida: una conexión por proceso, compartida entre threads y protegida por lock.
+_replica_conn: Any = None
+_replica_lock = threading.RLock()
+
+
+def _usa_replica(db_path: str | Path | None) -> bool:
+    return (
+        db_path is None
+        and bool(os.getenv("TURSO_DATABASE_URL"))
+        and os.getenv("TURSO_USE_REPLICA", "0") == "1"
+    )
+
+
+def _get_replica_conn() -> Any:
+    """Abre (una sola vez por proceso) la réplica local y la sincroniza al arrancar."""
+    global _replica_conn
+    if _replica_conn is None:
+        import libsql
+
+        # Un archivo por proceso: dos workers de gunicorn no deben compartir la réplica.
+        replica_path = BASE_DIR / f"local_replica_{os.getpid()}.db"
+        conn = libsql.connect(
+            str(replica_path),
+            sync_url=os.getenv("TURSO_DATABASE_URL"),
+            auth_token=os.getenv("TURSO_AUTH_TOKEN") or "",
+            _check_same_thread=False,
+        )
+        conn.sync()
+        _replica_conn = conn
+    return _replica_conn
+
+
 def get_conn(db_path: str | Path | None = None) -> Any:
-    """Abre una conexión a SQLite local o Turso según las variables de entorno.
+    """Abre una conexión a SQLite local o Turso remoto según las variables de entorno.
 
     Si `db_path` se especifica explícitamente (por ejemplo en pruebas), siempre usa SQLite
-    local sobre esa ruta.
+    local sobre esa ruta. El modo réplica (`TURSO_USE_REPLICA=1`) lo gestiona
+    `connection_scope` con una conexión compartida.
     """
     turso_url = None if db_path is not None else os.getenv("TURSO_DATABASE_URL")
     if turso_url:
         import libsql  # Importación perezosa para no requerir libsql en desarrollo local
 
-        auth_token = os.getenv("TURSO_AUTH_TOKEN")
-        use_replica = os.getenv("TURSO_USE_REPLICA", "0") == "1"
-        if use_replica:
-            replica_path = str(_resolve_sqlite_path("local_replica.db"))
-            conn = libsql.connect(
-                replica_path,
-                sync_url=turso_url,
-                auth_token=auth_token,
-            )
-            conn.sync()
-            return conn
-        return libsql.connect(database=turso_url, auth_token=auth_token)
+        return libsql.connect(database=turso_url, auth_token=os.getenv("TURSO_AUTH_TOKEN"))
 
     sqlite_path = _resolve_sqlite_path(db_path)
     sqlite_path.parent.mkdir(parents=True, exist_ok=True)
@@ -56,8 +79,30 @@ def get_conn(db_path: str | Path | None = None) -> Any:
 
 
 @contextmanager
-def connection_scope(db_path: str | Path | None = None) -> Iterator[Any]:
-    """Context manager que abre, confirma/revierte y cierra la conexión."""
+def connection_scope(
+    db_path: str | Path | None = None,
+    *,
+    sync: bool = True,
+) -> Iterator[Any]:
+    """Context manager que abre, confirma/revierte y cierra la conexión.
+
+    En modo réplica reutiliza la conexión del proceso: las lecturas son locales y, tras
+    confirmar, `sync=True` trae a la réplica lo escrito en el primario. Las lecturas puras
+    (`query_all`, `query_one`) pasan `sync=False` y no tocan la red.
+    """
+    if _usa_replica(db_path):
+        with _replica_lock:
+            conn = _get_replica_conn()
+            try:
+                yield conn
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                raise
+            if sync:
+                conn.sync()
+        return
+
     conn = get_conn(db_path=db_path)
     try:
         yield conn
@@ -83,7 +128,7 @@ def query_all(
     db_path: str | Path | None = None,
 ) -> list[dict[str, Any]]:
     """Ejecuta una consulta SELECT y devuelve una lista de diccionarios."""
-    with connection_scope(db_path=db_path) as conn:
+    with connection_scope(db_path=db_path, sync=False) as conn:
         cur = conn.cursor()
         cur.execute(sql, tuple(params))
         rows = cur.fetchall()
@@ -97,7 +142,7 @@ def query_one(
     db_path: str | Path | None = None,
 ) -> dict[str, Any] | None:
     """Ejecuta una consulta SELECT y devuelve un diccionario o None."""
-    with connection_scope(db_path=db_path) as conn:
+    with connection_scope(db_path=db_path, sync=False) as conn:
         cur = conn.cursor()
         cur.execute(sql, tuple(params))
         row = cur.fetchone()

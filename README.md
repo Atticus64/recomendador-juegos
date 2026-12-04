@@ -49,7 +49,7 @@ Primera versión funcional del **motor de recomendación** y **generación de da
 
 7. **Pruebas unitarias ([backend/tests/test_recomendador.py](backend/tests/test_recomendador.py)):**
    * 10 pruebas automatizadas sobre cálculo manual exacto, similitud negativa, sin ítems en común, denominador cero, idempotencia del *seed*, arranque en frío, prioridad de interacciones, detección de arquetipo afín con recomendación usuario-usuario, caída a arranque en frío cuando no hay afines y exclusión del usuario activo en $\bar{R}_i$.
-   * Pruebas adicionales de migraciones en [backend/tests/test_migraciones.py](backend/tests/test_migraciones.py): esquema en base nueva, idempotencia, detección de checksum alterado y seed omitido cuando los JSON no cambian. La suite completa suma 37 pruebas.
+   * Pruebas adicionales de migraciones en [backend/tests/test_migraciones.py](backend/tests/test_migraciones.py): esquema en base nueva, idempotencia, detección de checksum alterado y seed omitido cuando los JSON no cambian. La suite completa suma 38 pruebas (incluye el modo réplica de Turso con un `libsql` simulado).
 
 ---
 
@@ -325,7 +325,7 @@ El repositorio incluye [render.yaml](render.yaml). Crea un Blueprint en Render a
 |---|---|
 | `TURSO_DATABASE_URL` | URL de Turso (`libsql://...`) |
 | `TURSO_AUTH_TOKEN` | Token de Turso |
-| `TURSO_USE_REPLICA` | `0` |
+| `TURSO_USE_REPLICA` | `1` |
 | `SECRET_KEY` | Generada automáticamente por Render |
 | `CSRF_ENABLED` | `1` |
 | `PYTHON_VERSION` | `3.12.10` |
@@ -334,12 +334,14 @@ Configuración principal:
 
 * **Root directory:** `backend`
 * **Build command:** `pip install -r requirements.txt`
-* **Start command:** `python migrate.py --seed && gunicorn --bind 0.0.0.0:$PORT --worker-class gthread --workers 2 --threads 4 --timeout 60 app:app`
+* **Start command:** `python migrate.py --seed && gunicorn --bind 0.0.0.0:$PORT --worker-class gthread --workers 1 --threads 4 --timeout 60 app:app`
 * **Health check:** `/api/salud`
 
 En el plan **free** de Render no existe `preDeployCommand`, por eso las migraciones se ejecutan en el arranque. El seed es condicional, así que los reinicios y cold starts no reescriben el catálogo. En un plan de pago puedes mover `python migrate.py --seed` a `preDeployCommand` y dejar solo Gunicorn en `startCommand`.
 
-`TURSO_USE_REPLICA` debe quedar en `0` en Render: el disco del servicio es efímero y una réplica local se perdería en cada deploy.
+`TURSO_USE_REPLICA=1` activa la **réplica embebida**: cada proceso guarda una copia local de la base (`local_replica_<pid>.db`), la sincroniza una vez al arrancar y después de cada escritura. Las lecturas (catálogo, similitudes, recomendaciones) se hacen sobre el archivo local, sin viajes a Turso; las escrituras van al primario. Que el disco de Render sea efímero no importa: la réplica es una caché y se reconstruye en cada arranque.
+
+Se usa **un solo worker** (con 4 threads): con dos procesos, cada uno tendría su propia réplica y lo que escribe uno no se vería en el otro hasta su siguiente sincronización. Con `TURSO_USE_REPLICA=0` se vuelve al modo remoto (una conexión a Turso por consulta).
 
 #### 6.3 Frontend y CORS
 
