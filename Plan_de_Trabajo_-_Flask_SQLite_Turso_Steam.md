@@ -21,7 +21,7 @@
 
 ## 2. Esquema de la Base de Datos
 
-Un archivo `schema.sql` define las tablas; es válido tanto en SQLite como en Turso. `seed.py` lo ejecuta y carga los datos desde los JSON.
+Las tablas se definen en migraciones versionadas (`backend/migrations/*.sql`), válidas tanto en SQLite como en Turso. `migrate.py` las aplica y `seed.py` carga los datos desde los JSON.
 
 1. **`juegos`** (50–60 ítems de Steam):
    * `id` (INTEGER PRIMARY KEY)
@@ -59,8 +59,10 @@ steam-recommender/
 │   ├── app.py                 # Flask: registra blueprints (api + vistas Jinja)
 │   ├── db.py                  # get_conn(): sqlite3 local o libsql/Turso según el entorno
 │   ├── recomendador.py        # Arranque en frío + similitud del coseno ajustado
-│   ├── seed.py                # Ejecuta schema.sql y carga los JSON en la base
-│   ├── schema.sql             # Definición de tablas (común a SQLite y Turso)
+│   ├── migrate.py             # CLI: aplica migraciones y seed
+│   ├── seed.py                # Carga los JSON en la base (idempotente)
+│   ├── migrations/            # 0001_esquema_inicial.sql, 0002_...
+│   │   └── 0001_esquema_inicial.sql  # Definición de tablas (SQLite y Turso)
 │   ├── data/
 │   │   ├── juegos.json        # 50–60 juegos de Steam (fuente de verdad del catálogo)
 │   │   └── usuarios_simulados.json  # 10 perfiles + sus 10–15 calificaciones
@@ -168,7 +170,7 @@ Con 50–60 juegos estáticos, **el catálogo por sí solo no necesita una base 
 
 ## 7. División de Trabajo Sugerida
 
-* **Rol 1 — Datos y Motor (`data/*.json`, `schema.sql`, `seed.py`, `db.py`, `recomendador.py`):**
+* **Rol 1 — Datos y Motor (`data/*.json`, `migrations/`, `migrate.py`, `seed.py`, `db.py`, `recomendador.py`):**
   * Recopilar los 50–60 juegos y los 10 usuarios simulados en JSON.
   * Crear el esquema, el *seed* y la capa `db.py` (SQLite ↔ Turso).
   * Programar el arranque en frío y la similitud del coseno ajustado, con pruebas unitarias.
@@ -180,8 +182,8 @@ Con 50–60 juegos estáticos, **el catálogo por sí solo no necesita una base 
   * Implementar páginas y componentes consumiendo la API.
 * **Cierre (todo el equipo):**
   1. Pruebas locales con SQLite y un usuario nuevo (ambas interfaces).
-  2. Crear la base en Turso, ejecutar `schema.sql` + `seed.py` contra ella.
-  3. Desplegar backend (Render) con las variables de entorno y frontend (Vercel/Netlify o servido por Flask).
+  2. Crear la base en Turso y ejecutar `python migrate.py --seed` contra ella.
+  3. Desplegar el backend en Render con `render.yaml` y el frontend en Vercel/Netlify o servido por Flask.
   4. Redactar la hoja de presentación con el enlace.
 
 ---
@@ -190,8 +192,8 @@ Con 50–60 juegos estáticos, **el catálogo por sí solo no necesita una base 
 
 1. Desarrollar todo con SQLite local (sin `TURSO_DATABASE_URL`).
 2. Instalar la CLI de Turso, crear la base y obtener URL + token.
-3. Ejecutar `seed.py` con las variables de Turso definidas (o importar `steam_rec.db` con la CLI).
-4. Configurar las mismas variables en el servidor de despliegue.
+3. Ejecutar `python migrate.py --seed` con las variables de Turso definidas (o importar `steam_rec.db` con la CLI).
+4. Configurar las mismas variables en Render (`render.yaml`) y desplegar; el arranque aplica migraciones pendientes.
 5. Probar registro, interacciones y explicación contra producción.
 
 > **Nota sobre PythonAnywhere:** en el plan gratuito el acceso a internet saliente está limitado a una lista blanca de dominios, lo que puede bloquear la conexión a Turso. Por eso se recomienda Render; si se usa PythonAnywhere, verificar antes que Turso sea accesible.

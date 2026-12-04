@@ -6,7 +6,7 @@ Primera versión funcional del **motor de recomendación** y **generación de da
 
 ## Qué se realizó en esta primera versión
 
-1. **Esquema relacional portable ([backend/schema.sql](backend/schema.sql)):**
+1. **Esquema relacional portable ([backend/migrations/](backend/migrations/)):**
    * `juegos`: catálogo de Steam (`id`, `app_id`, `titulo`, `descripcion`, `precio`, `generos`).
    * `usuarios`: perfiles simulados y usuarios registrados (`id`, `nombre`, `generos_favoritos`, `es_simulado`).
    * `interacciones`: calificaciones e interacciones con restricción `UNIQUE(usuario_id, juego_id)`, `CHECK (calificacion >= 1.0 AND calificacion <= 5.0)` e índices sobre `usuario_id` y `juego_id`.
@@ -18,12 +18,16 @@ Primera versión funcional del **motor de recomendación** y **generación de da
 3. **Capa única de acceso a datos ([backend/db.py](backend/db.py)):**
    * Cambia automáticamente entre SQLite local (`backend/steam_rec.db`) y Turso (`libsql`) mediante variables de entorno.
    * Convierte todas las filas a `dict` usando `cursor.description` para evitar incompatibilidades de `row_factory` entre `sqlite3` y `libsql`.
-   * Expone `get_conn`, `connection_scope`, `query_all`, `query_one`, `execute`, `execute_schema` y `backend_info`.
+   * Expone `get_conn`, `connection_scope`, `query_all`, `query_one`, `execute`, `run_migrations`, `migration_status` y `backend_info`.
 
 4. **Script de inicialización idempotente ([backend/seed.py](backend/seed.py)):**
-   * Ejecuta `schema.sql` sentencia por sentencia y sincroniza `juegos.json` y `usuarios_simulados.json` usando `ON CONFLICT DO UPDATE` sin duplicar registros.
+   * Sincroniza `juegos.json` y `usuarios_simulados.json` usando `ON CONFLICT DO UPDATE` sin duplicar registros.
+   * Guarda un checksum en `app_meta` y omite el seed si los JSON no cambiaron; útil para los arranques de Render.
 
-5. **Motor de recomendación y explicabilidad ([backend/recomendador.py](backend/recomendador.py)):**
+5. **Migraciones versionadas ([backend/migrate.py](backend/migrate.py)):**
+   * Aplica `migrations/*.sql` una sola vez, registra versiones y checksums en `schema_migrations`, y funciona igual en SQLite local y Turso.
+
+6. **Motor de recomendación y explicabilidad ([backend/recomendador.py](backend/recomendador.py)):**
    * **Arranque en frío:** recomienda juegos de acuerdo con los `generos_favoritos` del usuario y su calificación promedio global cuando aún no tiene interacciones o no comparte ningún juego con los usuarios simulados.
    * **Reglas de prioridad en interacciones (`registrar_interaccion`):**
      * `calificar` (`1.0`–`5.0`): calificación explícita; siempre sobrescribe cualquier interacción previa.
@@ -43,8 +47,9 @@ Primera versión funcional del **motor de recomendación** y **generación de da
      * **Comparación con otras variantes.** El repositorio conserva ramas separadas con el enfoque ítem-ítem y con usuario-usuario usando también opuestos; cada rama documenta su propio método y sus pruebas.
    * **Explicabilidad (`obtener_explicacion`):** devuelve las calificaciones del usuario junto con $\bar{R}_i$ y la desviación $(R_{u,i} - \bar{R}_i)$ —punto **a**—, además del desglose completo de similitud frente a los 10 usuarios simulados —punto **b**—, con el signo (afín/opuesto), los juegos en común, una etiqueta de evidencia (alta/media/baja) y `usado_en_prediccion` para indicar qué vecinos influyen realmente.
 
-6. **Pruebas unitarias ([backend/tests/test_recomendador.py](backend/tests/test_recomendador.py)):**
+7. **Pruebas unitarias ([backend/tests/test_recomendador.py](backend/tests/test_recomendador.py)):**
    * 10 pruebas automatizadas sobre cálculo manual exacto, similitud negativa, sin ítems en común, denominador cero, idempotencia del *seed*, arranque en frío, prioridad de interacciones, detección de arquetipo afín con recomendación usuario-usuario, caída a arranque en frío cuando no hay afines y exclusión del usuario activo en $\bar{R}_i$.
+   * Pruebas adicionales de migraciones en [backend/tests/test_migraciones.py](backend/tests/test_migraciones.py): esquema en base nueva, idempotencia, detección de checksum alterado y seed omitido cuando los JSON no cambian. La suite completa suma 37 pruebas.
 
 ---
 
@@ -124,13 +129,17 @@ simulacionR/
 ├── .gitignore
 ├── Plan_de_Trabajo_-_Flask_SQLite_Turso_Steam.md
 ├── README.md
+├── render.yaml                     # Blueprint de Render
 └── backend/
     ├── .env.example
     ├── .python-version
     ├── requirements.txt
-    ├── schema.sql
-    ├── db.py
-    ├── seed.py
+    ├── requirements-dev.txt
+    ├── db.py                         # Conexión y runner de migraciones
+    ├── migrate.py                    # CLI: migraciones + seed
+    ├── migrations/
+    │   └── 0001_esquema_inicial.sql  # Esquema base (SQLite/Turso)
+    ├── seed.py                       # Carga idempotente de datos
     ├── recomendador.py
     ├── app.py                        # Flask: API + vistas
     ├── routes/
@@ -154,7 +163,8 @@ simulacionR/
 
 * **Python 3.12+**.
 * El motor (`db.py`, `seed.py`, `recomendador.py`) usa solo la biblioteca estándar (`sqlite3`, `json`, `math`).
-* Para la API Flask y las vistas Jinja instala las dependencias: `pip install -r backend/requirements.txt` (Flask, flask-cors, python-dotenv; `libsql` solo si usas Turso).
+* Para la API Flask y las vistas Jinja instala las dependencias de producción con `pip install -r backend/requirements.txt` (Flask, flask-cors, python-dotenv, numpy, libsql, gunicorn).
+* Para desarrollar y ejecutar las pruebas usa `pip install -r backend/requirements-dev.txt` (incluye `pytest`).
 
 ---
 
@@ -166,19 +176,31 @@ Desde la raíz del repositorio:
 
 ```bash
 cd backend
-python3 seed.py
+python migrate.py --seed
 ```
 
-Salida esperada:
+`migrate.py` aplica las migraciones pendientes y después siembra el catálogo. Salida esperada la primera vez:
 
 ```text
 Seed completado: 55 juegos, 10 usuarios simulados, 131 calificaciones.
 ```
 
+En arranques posteriores, si los JSON no cambiaron:
+
+```text
+Seed sin cambios: 55 juegos, 10 usuarios simulados, 131 calificaciones.
+```
+
 Si necesitas vaciar y regenerar los datos desde cero:
 
 ```bash
-python3 seed.py --reset
+python migrate.py --reset
+```
+
+Para consultar qué migraciones están aplicadas:
+
+```bash
+python migrate.py --status
 ```
 
 ---
@@ -188,10 +210,11 @@ python3 seed.py --reset
 Desde `backend/`:
 
 ```bash
+.venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m pytest tests -q
 ```
 
-Incluye el motor (`test_recomendador.py`), la API (`test_api.py`) y el flujo de las vistas Jinja (`test_vistas.py`). Las pruebas usan bases SQLite en directorios temporales, por lo que no modifican `backend/steam_rec.db`.
+Incluye el motor (`test_recomendador.py`), la API (`test_api.py`), el flujo de las vistas Jinja (`test_vistas.py`) y las migraciones/seed (`test_migraciones.py`). Las pruebas usan bases SQLite en directorios temporales y fuerzan `TURSO_DATABASE_URL=""`, por lo que no modifican `backend/steam_rec.db` ni la base Turso real.
 
 La suite del motor también puede ejecutarse con `unittest` desde la raíz del repositorio:
 
@@ -252,7 +275,83 @@ Copia [backend/.env.example](backend/.env.example) a `backend/.env` si deseas co
   TURSO_AUTH_TOKEN=tu-token
   TURSO_USE_REPLICA=0
   ```
-  Luego ejecuta `python3 backend/seed.py` con esas variables activas para crear el esquema y cargar los datos en Turso.
+  Luego ejecuta `python migrate.py --seed` con esas variables activas para crear el esquema y cargar los datos en Turso.
+
+> `migrate.py` y `seed.py --if-needed` cargan `backend/.env` automáticamente. El resto de la aplicación también lo hace al importar `app.py`.
+
+---
+
+### 5. Migraciones
+
+Las migraciones viven en [backend/migrations/](backend/migrations/) y se aplican en orden alfabético:
+
+```text
+0001_esquema_inicial.sql
+0002_descripcion_corta.sql
+```
+
+Reglas:
+
+* Una migración ya aplicada **no se modifica**: el runner guarda su checksum y falla si cambia.
+* Para cambiar el esquema, crea un archivo nuevo con el siguiente número.
+* El baseline usa `CREATE TABLE IF NOT EXISTS`, por lo que una base creada con el antiguo `schema.sql` se adopta sin perder datos.
+* Las migraciones se ejecutan con `python migrate.py`; los tests las aplican automáticamente vía `run_seed()`.
+
+---
+
+### 6. Despliegue en Render + Turso
+
+#### 6.1 Crear la base en Turso
+
+```bash
+turso auth login
+turso db create recomendador-juegos
+turso db show recomendador-juegos --url
+turso db tokens create recomendador-juegos
+```
+
+Guarda la URL (`libsql://...`) y el token. Puedes aplicarlos desde local antes del primer deploy:
+
+```bash
+cd backend
+TURSO_DATABASE_URL="libsql://..." TURSO_AUTH_TOKEN="..." python migrate.py --seed
+```
+
+#### 6.2 Blueprint de Render
+
+El repositorio incluye [render.yaml](render.yaml). Crea un Blueprint en Render apuntando a este repositorio y completa los secretos que Render solicitará:
+
+| Variable | Valor |
+|---|---|
+| `TURSO_DATABASE_URL` | URL de Turso (`libsql://...`) |
+| `TURSO_AUTH_TOKEN` | Token de Turso |
+| `TURSO_USE_REPLICA` | `0` |
+| `SECRET_KEY` | Generada automáticamente por Render |
+| `CSRF_ENABLED` | `1` |
+| `PYTHON_VERSION` | `3.12.10` |
+
+Configuración principal:
+
+* **Root directory:** `backend`
+* **Build command:** `pip install -r requirements.txt`
+* **Start command:** `python migrate.py --seed && gunicorn --bind 0.0.0.0:$PORT --worker-class gthread --workers 2 --threads 4 --timeout 60 app:app`
+* **Health check:** `/api/salud`
+
+En el plan **free** de Render no existe `preDeployCommand`, por eso las migraciones se ejecutan en el arranque. El seed es condicional, así que los reinicios y cold starts no reescriben el catálogo. En un plan de pago puedes mover `python migrate.py --seed` a `preDeployCommand` y dejar solo Gunicorn en `startCommand`.
+
+`TURSO_USE_REPLICA` debe quedar en `0` en Render: el disco del servicio es efímero y una réplica local se perdería en cada deploy.
+
+#### 6.3 Frontend y CORS
+
+Cuando despliegues el frontend, añade su origen a `CORS_ORIGINS` (separado por comas). Las vistas Jinja servidas por Flask no necesitan CORS porque son del mismo origen.
+
+#### 6.4 Comprobar el despliegue
+
+```bash
+curl https://TU-SERVICIO.onrender.com/api/salud
+```
+
+Debe devolver el estado `ok` y el motor `turso`. Si falla, revisa los logs del deploy: el arranque se detiene si una migración o el seed fallan.
 
 ---
 
@@ -261,5 +360,5 @@ Copia [backend/.env.example](backend/.env.example) a `backend/.env` si deseas co
 De acuerdo con [Plan_de_Trabajo_-_Flask_SQLite_Turso_Steam.md](Plan_de_Trabajo_-_Flask_SQLite_Turso_Steam.md), quedan pendientes:
 
 * Frontend principal en React + Vite + Tailwind CSS (`frontend/`), consumiendo la API ya disponible.
-* Despliegue del backend en Render y de la base en Turso.
+* Completar el despliegue en Render con la cuenta real y verificar el health check (`/api/salud`).
 * Sustituir los enlaces placeholder de `/acerca` por las URLs definitivas.
