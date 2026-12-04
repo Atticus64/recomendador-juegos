@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: recomendador-juegos
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: enfoque/usuario-usuario
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # Plan free: las migraciones se ejecutan al arrancar (no hay preDeployCommand).
+    # El seed se omite si los JSON no cambiaron, así que los cold starts son baratos.
+    startCommand: python migrate.py --seed && gunicorn --bind 0.0.0.0:${PORT:-8000} --worker-class gthread --workers 2 --threads 4 --timeout 60 app:app
+    healthCheckPath: /api/salud
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: TURSO_USE_REPLICA
+        value: "0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CSRF_ENABLED
+        value: "1"

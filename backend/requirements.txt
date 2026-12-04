@@ -1,7 +1,6 @@
-flask>=3.0.0
-flask-cors>=5.0.0
-python-dotenv>=1.0.1
-numpy>=2.0.0
-libsql>=0.1.0
-pytest>=8.0.0
-gunicorn>=22.0.0
+flask>=3.0,<4
+flask-cors>=5.0,<7
+python-dotenv>=1.0.1,<2
+numpy>=2.0,<3
+libsql==0.1.11
+gunicorn>=22,<28

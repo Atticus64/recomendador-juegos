@@ -1,3 +1,7 @@
+-- Esquema inicial del recomendador. Válido tanto para SQLite como para Turso.
+-- Las migraciones nuevas deben añadirse como 0002_..., 0003_..., etc.
+-- No modificar este archivo una vez aplicado en una base: el runner guarda su checksum.
+
 CREATE TABLE IF NOT EXISTS juegos (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     app_id INTEGER NOT NULL UNIQUE,
@@ -28,3 +32,9 @@ CREATE TABLE IF NOT EXISTS interacciones (
 
 CREATE INDEX IF NOT EXISTS idx_interacciones_usuario ON interacciones(usuario_id);
 CREATE INDEX IF NOT EXISTS idx_interacciones_juego ON interacciones(juego_id);
+
+-- Metadatos de la aplicación (por ejemplo, el checksum del último seed aplicado).
+CREATE TABLE IF NOT EXISTS app_meta (
+    clave TEXT PRIMARY KEY,
+    valor TEXT NOT NULL
+);
