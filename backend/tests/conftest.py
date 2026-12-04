@@ -17,7 +17,11 @@ def app(tmp_path, monkeypatch):
     """Aplicación Flask apoyada en una base SQLite temporal sembrada."""
     db_path = tmp_path / "test_steam.db"
     monkeypatch.setenv("SQLITE_DB_PATH", str(db_path))
-    monkeypatch.delenv("TURSO_DATABASE_URL", raising=False)
+    # Se fija vacío (no se borra) para que load_dotenv de app.py no vuelva a
+    # activar Turso desde backend/.env y las pruebas siempre usen SQLite.
+    monkeypatch.setenv("TURSO_DATABASE_URL", "")
+    monkeypatch.setenv("TURSO_AUTH_TOKEN", "")
+    monkeypatch.setenv("TURSO_USE_REPLICA", "0")
 
     from seed import run_seed
 

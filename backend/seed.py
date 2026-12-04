@@ -1,17 +1,18 @@
-"""Script idempotente para crear el esquema y cargar juegos y usuarios simulados."""
+"""Script idempotente para cargar juegos, usuarios simulados y calificaciones."""
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
 
-from db import BASE_DIR, connection_scope, execute_schema
+from db import BASE_DIR, connection_scope, run_migrations
 
-SCHEMA_PATH = BASE_DIR / "schema.sql"
 JUEGOS_PATH = BASE_DIR / "data" / "juegos.json"
 USUARIOS_PATH = BASE_DIR / "data" / "usuarios_simulados.json"
+SEED_CHECKSUM_KEY = "seed_checksum"
 
 
 def _load_json(path: Path) -> Any:
@@ -19,17 +20,32 @@ def _load_json(path: Path) -> Any:
         return json.load(fh)
 
 
-def run_seed(*, reset: bool = False, db_path: str | Path | None = None) -> dict[str, int]:
-    """Ejecuta `schema.sql` y sincroniza catálogo, usuarios simulados y calificaciones.
+def _seed_checksum() -> str:
+    """Hash del catálogo y de los usuarios simulados para evitar seeds innecesarios."""
+    digest = hashlib.sha256()
+    for path in (JUEGOS_PATH, USUARIOS_PATH):
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def run_seed(
+    *,
+    reset: bool = False,
+    db_path: str | Path | None = None,
+    migrate: bool = True,
+) -> dict[str, Any]:
+    """Sincroniza catálogo, usuarios simulados y calificaciones.
 
     Es idempotente: puede ejecutarse múltiples veces sin duplicar juegos ni usuarios
-    simulados. Con `reset=True`, limpia las tablas antes de poblar.
+    simulados. Con `reset=True`, limpia las tablas antes de poblar. Si `migrate`
+    es True, aplica antes las migraciones pendientes.
     """
-    schema_sql = SCHEMA_PATH.read_text(encoding="utf-8")
-    execute_schema(schema_sql, db_path=db_path)
+    if migrate:
+        run_migrations(db_path=db_path)
 
     juegos = _load_json(JUEGOS_PATH)
     usuarios = _load_json(USUARIOS_PATH)
+    checksum = _seed_checksum()
 
     with connection_scope(db_path=db_path) as conn:
         cur = conn.cursor()
@@ -106,11 +122,63 @@ def run_seed(*, reset: bool = False, db_path: str | Path | None = None) -> dict[
                 )
                 interacciones_cargadas += 1
 
+        cur.execute(
+            """
+            INSERT INTO app_meta (clave, valor) VALUES (?, ?)
+            ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor
+            """,
+            (SEED_CHECKSUM_KEY, checksum),
+        )
+
     return {
         "juegos": len(juegos),
         "usuarios_simulados": len(usuarios),
         "interacciones": interacciones_cargadas,
+        "omitido": False,
     }
+
+
+def run_seed_if_needed(
+    *,
+    reset: bool = False,
+    db_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Ejecuta el seed solo si los JSON cambiaron o la base está vacía.
+
+    Pensado para el arranque de Render: evita reescribir todo el catálogo en
+    cada cold start o reinicio del servicio.
+    """
+    if reset:
+        return run_seed(reset=True, db_path=db_path)
+
+    run_migrations(db_path=db_path)
+    checksum = _seed_checksum()
+
+    with connection_scope(db_path=db_path) as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT valor FROM app_meta WHERE clave = ?", (SEED_CHECKSUM_KEY,))
+        fila = cur.fetchone()
+        cur.execute("SELECT COUNT(*) FROM juegos")
+        total_juegos = int(cur.fetchone()[0])
+        cur.execute("SELECT COUNT(*) FROM usuarios WHERE es_simulado = 1")
+        total_usuarios = int(cur.fetchone()[0])
+        cur.execute("SELECT COUNT(*) FROM interacciones")
+        total_interacciones = int(cur.fetchone()[0])
+
+    if (
+        fila is not None
+        and fila[0] == checksum
+        and total_juegos > 0
+        and total_usuarios > 0
+    ):
+        return {
+            "juegos": total_juegos,
+            "usuarios_simulados": total_usuarios,
+            "interacciones": total_interacciones,
+            "omitido": True,
+        }
+
+    return run_seed(db_path=db_path, migrate=False)
 
 
 def main() -> None:
@@ -120,13 +188,34 @@ def main() -> None:
         action="store_true",
         help="Vacía las tablas existentes antes de volver a cargar los datos semilla.",
     )
-    args = parser.parse_args()
-    resumen = run_seed(reset=args.reset)
-    print(
-        f"Seed completado: {resumen['juegos']} juegos, "
-        f"{resumen['usuarios_simulados']} usuarios simulados, "
-        f"{resumen['interacciones']} calificaciones."
+    parser.add_argument(
+        "--if-needed",
+        action="store_true",
+        help="Solo siembra si los JSON cambiaron o la base está vacía.",
     )
+    args = parser.parse_args()
+
+    from dotenv import load_dotenv
+
+    load_dotenv(BASE_DIR / ".env")
+
+    if args.if_needed and not args.reset:
+        resumen = run_seed_if_needed()
+    else:
+        resumen = run_seed(reset=args.reset)
+
+    if resumen.get("omitido"):
+        print(
+            f"Seed sin cambios: {resumen['juegos']} juegos, "
+            f"{resumen['usuarios_simulados']} usuarios simulados, "
+            f"{resumen['interacciones']} calificaciones."
+        )
+    else:
+        print(
+            f"Seed completado: {resumen['juegos']} juegos, "
+            f"{resumen['usuarios_simulados']} usuarios simulados, "
+            f"{resumen['interacciones']} calificaciones."
+        )
 
 
 if __name__ == "__main__":

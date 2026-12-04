@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import sqlite3
 from contextlib import contextmanager
@@ -10,6 +11,8 @@ from typing import Any, Iterator, Sequence
 
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_SQLITE_PATH = BASE_DIR / "steam_rec.db"
+MIGRATIONS_DIR = BASE_DIR / "migrations"
+SCHEMA_MIGRATIONS_TABLE = "schema_migrations"
 
 
 def _resolve_sqlite_path(db_path: str | Path | None = None) -> Path:
@@ -117,13 +120,204 @@ def execute(
         return int(cur.lastrowid or 0)
 
 
+def split_sql_statements(sql_text: str) -> list[str]:
+    """Divide un script SQL en sentencias, respetando cadenas y comentarios.
+
+    `execute_schema` y el runner de migraciones lo usan para no partir por un
+    `;` que esté dentro de un literal o de un comentario.
+    """
+    statements: list[str] = []
+    current: list[str] = []
+    in_single = False
+    in_double = False
+    in_line_comment = False
+    in_block_comment = False
+    i = 0
+    length = len(sql_text)
+
+    while i < length:
+        ch = sql_text[i]
+        nxt = sql_text[i + 1] if i + 1 < length else ""
+
+        if in_line_comment:
+            if ch == "\n":
+                in_line_comment = False
+                current.append("\n")
+            i += 1
+            continue
+
+        if in_block_comment:
+            if ch == "*" and nxt == "/":
+                in_block_comment = False
+                i += 2
+                continue
+            i += 1
+            continue
+
+        if in_single:
+            current.append(ch)
+            if ch == "'":
+                if nxt == "'":
+                    current.append(nxt)
+                    i += 2
+                    continue
+                in_single = False
+            i += 1
+            continue
+
+        if in_double:
+            current.append(ch)
+            if ch == '"':
+                if nxt == '"':
+                    current.append(nxt)
+                    i += 2
+                    continue
+                in_double = False
+            i += 1
+            continue
+
+        if ch == "-" and nxt == "-":
+            in_line_comment = True
+            i += 2
+            continue
+        if ch == "/" and nxt == "*":
+            in_block_comment = True
+            i += 2
+            continue
+        if ch == "'":
+            in_single = True
+            current.append(ch)
+            i += 1
+            continue
+        if ch == '"':
+            in_double = True
+            current.append(ch)
+            i += 1
+            continue
+        if ch == ";":
+            statement = "".join(current).strip()
+            if statement:
+                statements.append(statement)
+            current = []
+            i += 1
+            continue
+
+        current.append(ch)
+        i += 1
+
+    statement = "".join(current).strip()
+    if statement:
+        statements.append(statement)
+    return statements
+
+
 def execute_schema(sql_text: str, *, db_path: str | Path | None = None) -> None:
     """Ejecuta sentencias DDL una por una (compatible con sqlite3 y libsql remoto)."""
-    statements = [stmt.strip() for stmt in sql_text.split(";") if stmt.strip()]
+    statements = split_sql_statements(sql_text)
     with connection_scope(db_path=db_path) as conn:
         cur = conn.cursor()
         for statement in statements:
             cur.execute(statement)
+
+
+def _table_exists(conn: Any, table_name: str) -> bool:
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+        (table_name,),
+    )
+    return cur.fetchone() is not None
+
+
+def _migration_files(migrations_dir: str | Path | None = None) -> list[Path]:
+    directory = Path(migrations_dir) if migrations_dir is not None else MIGRATIONS_DIR
+    return sorted(directory.glob("*.sql"))
+
+
+def run_migrations(
+    *,
+    db_path: str | Path | None = None,
+    migrations_dir: str | Path | None = None,
+) -> list[str]:
+    """Aplica las migraciones pendientes y devuelve sus versiones.
+
+    Cada archivo `migrations/NNNN_descripcion.sql` se aplica una sola vez. Se
+    guarda un checksum para detectar cambios posteriores en migraciones ya
+    aplicadas. Funciona igual contra SQLite local y Turso remoto.
+    """
+    files = _migration_files(migrations_dir)
+    if not files:
+        return []
+
+    applied: list[str] = []
+    with connection_scope(db_path=db_path) as conn:
+        cur = conn.cursor()
+        if not _table_exists(conn, SCHEMA_MIGRATIONS_TABLE):
+            cur.execute(
+                f"""
+                CREATE TABLE {SCHEMA_MIGRATIONS_TABLE} (
+                    version TEXT PRIMARY KEY,
+                    checksum TEXT NOT NULL,
+                    applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+                """
+            )
+
+        cur.execute(f"SELECT version, checksum FROM {SCHEMA_MIGRATIONS_TABLE}")
+        registradas = {row[0]: row[1] for row in cur.fetchall()}
+
+        for path in files:
+            version = path.stem
+            checksum = hashlib.sha256(path.read_bytes()).hexdigest()
+            if version in registradas:
+                if registradas[version] != checksum:
+                    raise RuntimeError(
+                        f"La migración '{version}' ya se aplicó y su contenido cambió. "
+                        "Crea una migración nueva en lugar de editar una existente."
+                    )
+                continue
+
+            statements = split_sql_statements(path.read_text(encoding="utf-8"))
+            for statement in statements:
+                cur.execute(statement)
+            cur.execute(
+                f"INSERT INTO {SCHEMA_MIGRATIONS_TABLE} (version, checksum) VALUES (?, ?)",
+                (version, checksum),
+            )
+            applied.append(version)
+
+    return applied
+
+
+def migration_status(
+    *,
+    db_path: str | Path | None = None,
+    migrations_dir: str | Path | None = None,
+) -> dict[str, list[str]]:
+    """Devuelve migraciones aplicadas, pendientes y modificadas."""
+    files = _migration_files(migrations_dir)
+    applied: list[str] = []
+    pending: list[str] = []
+    modified: list[str] = []
+
+    with connection_scope(db_path=db_path) as conn:
+        registradas: dict[str, str] = {}
+        if _table_exists(conn, SCHEMA_MIGRATIONS_TABLE):
+            cur = conn.cursor()
+            cur.execute(f"SELECT version, checksum FROM {SCHEMA_MIGRATIONS_TABLE}")
+            registradas = {row[0]: row[1] for row in cur.fetchall()}
+
+    for path in files:
+        version = path.stem
+        checksum = hashlib.sha256(path.read_bytes()).hexdigest()
+        if version not in registradas:
+            pending.append(version)
+            continue
+        applied.append(version)
+        if registradas[version] != checksum:
+            modified.append(version)
+
+    return {"aplicadas": applied, "pendientes": pending, "modificadas": modified}
 
 
 def backend_info() -> dict[str, str]:
